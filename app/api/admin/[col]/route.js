@@ -14,7 +14,7 @@ function refreshInfoPages(col) {
   revalidatePath('/informasi', 'page');
   revalidatePath('/informasi/[id]', 'page');
 }
-export const GET = handle(async (req, ctx) => { await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404); return ok({ items: (await db())[col] }); });
+export const GET = handle(async (req, ctx) => { await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404); return ok({ items: (await db({ fresh: true }))[col] }); });
 export const POST = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
   const data = clean(col, await body(req), true);

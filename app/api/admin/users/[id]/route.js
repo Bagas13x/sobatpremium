@@ -5,6 +5,7 @@ import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
+  if (b.action === 'avatar' && b.src !== undefined && (typeof b.src !== 'string' || !/^\/api\/media\/[\w-]+\.(jpg|jpeg|png|webp|gif)$/.test(b.src))) return fail('Foto profil harus berasal dari unggahan gambar.');
   const r = await update(d => {
     const u = d.users.find(x => x.id === id); if (!u) return { err: 'User tidak ditemukan' };
     if (b.action === 'role') {
@@ -12,7 +13,7 @@ export const PUT = handle(async (req, ctx) => {
       u.role = u.role === 'admin' ? 'user' : 'admin'; logAct(d, a.id, `Mengubah role ${u.username} → ${u.role}`); return {};
     }
     if (b.action === 'resetPassword') { const np = crypto.randomBytes(5).toString('hex'); u.pass = hashPassword(np); u.sessionV = (u.sessionV || 0) + 1; logAct(d, a.id, `Reset password ${u.username}`); return { password: np, phone: u.phone, username: u.username }; }
-    if (b.action === 'avatar') { u.avatar = '/media/logo.webp'; return {}; }
+    if (b.action === 'avatar') { u.avatar = b.src || '/media/logo.webp'; logAct(d, a.id, `Memperbarui foto profil ${u.username}`); return {}; }
     return { err: 'Aksi tidak dikenal' };
   });
   return r.err ? fail(r.err) : ok(r);

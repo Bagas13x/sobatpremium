@@ -34,9 +34,19 @@ function configs(d) {
 }
 
 export default function AdminClient({ section, meId }) {
-  const [d, setD] = useState(null); const router = useRouter();
-  const reload = useCallback(() => api('/api/admin/site').then(setD).catch(e => toast(e.message, 'err')), []);
-  useEffect(() => { reload(); }, [reload]);
+  const [d, setD] = useState(null); const router = useRouter(); const loading = useRef(false);
+  const reload = useCallback(async (silent = false) => {
+    if (loading.current) return;
+    loading.current = true;
+    try { setD(await api('/api/admin/site')); }
+    catch (e) { if (!silent) toast(e.message, 'err'); }
+    finally { loading.current = false; }
+  }, []);
+  useEffect(() => {
+    reload();
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') reload(true); }, 5000);
+    return () => clearInterval(timer);
+  }, [reload]);
   const sec = SIDE.some(s => s[0] === section) ? section : 'dashboard';
   const head = (t, right) => <div className="adm-head"><h2>{t}</h2><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{right}</div></div>;
   const done = () => { reload(); router.refresh(); };
@@ -75,7 +85,7 @@ function Users({ d, reload, head, meId }) {
   const del = async u => { if (!await confirmBox(`Hapus user ${u.username}? Pesanan tetap tersimpan.`, 'Hapus')) return; try { await api(`/api/admin/users/${u.id}`, { method: 'DELETE' }); reload(); } catch (e) { toast(e.message, 'err'); } };
   return <>{head('User', <input className="input pill" style={{ height: 44, width: 220 }} placeholder="Cari user..." value={q} onChange={e => setQ(e.target.value)} />)}
     <div className="tbl-wrap"><table className="tbl"><thead><tr><th /><th>User</th><th>HP</th><th>Role</th><th>Order</th><th>Streak</th><th>Bergabung</th><th /></tr></thead><tbody>
-      {d.users.filter(u => (u.username + u.email).toLowerCase().includes(q.toLowerCase())).map(u => <tr key={u.id}><td><img src="/media/logo.webp" alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: 'var(--teal)' }} /></td><td><b>{u.username}</b><br /><span className="muted">{u.email}</span></td><td>{u.phone || '-'}</td><td>{u.role === 'admin' ? <span className="chip pink">Admin</span> : <span className="chip">User</span>}</td><td>{d.orders.filter(o => o.userId === u.id).length}</td><td>{u.streak?.progress || 0}/{d.settings.rewardTarget} · {u.streak?.current || 0} hari</td><td>{fmtD(u.createdAt)}</td>
+      {d.users.filter(u => (u.username + u.email).toLowerCase().includes(q.toLowerCase())).map(u => <tr key={u.id}><td><img src={u.avatar || '/media/logo.webp'} alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: 'var(--teal)' }} /></td><td><b>{u.username}</b><br /><span className="muted">{u.email}</span></td><td>{u.phone || '-'}</td><td>{u.role === 'admin' ? <span className="chip pink">Admin</span> : <span className="chip">User</span>}</td><td>{d.orders.filter(o => o.userId === u.id).length}</td><td>{u.streak?.progress || 0}/{d.settings.rewardTarget} · {u.streak?.current || 0} hari</td><td>{fmtD(u.createdAt)}</td>
         <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}><button className="btn btn-soft btn-xs" onClick={() => setActs(u)}>Aktivitas</button> <button className="btn btn-soft btn-xs" onClick={() => act(u, 'role')}>{u.role === 'admin' ? 'Jadikan user' : 'Jadikan admin'}</button> <button className="btn btn-soft btn-xs" onClick={() => act(u, 'resetPassword')}>Reset password</button> {u.id !== meId && <button className="btn btn-danger btn-xs" onClick={() => del(u)}>Hapus</button>}</td></tr>)}
     </tbody></table></div>
     {acts && <Modal title={'Aktivitas ' + acts.username} onClose={() => setActs(null)}>{d.activity.filter(a => a.userId === acts.id).map(a => <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderBottom: '1px solid var(--line)', padding: '8px 0' }}><span>{a.text}</span><span className="muted" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{fmtDT(a.at)}</span></div>)}{!d.activity.some(a => a.userId === acts.id) && <p className="muted">Belum ada aktivitas</p>}</Modal>}
@@ -133,8 +143,27 @@ function Privacy({ d, head }) {
   const save = async () => { try { await api('/api/admin/site', { method: 'PUT', body: { privacy: ed.current.get() } }); toast('Kebijakan privasi disimpan', 'ok'); } catch (e) { toast(e.message, 'err'); } };
   return <>{head('Kebijakan Privasi', <Link className="btn btn-soft btn-sm" href="/privasi" target="_blank">Lihat halaman</Link>)}<RichEditor ref={ed} initial={d.privacy} /><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button className="btn btn-blue" onClick={save}>Simpan konten</button></div></>;
 }
-function Photos({ d, head }) {
-  return <>{head('Foto Profil')}<div className="grid-all">{d.users.map(u => <div key={u.id} className="card" style={{ padding: 18, alignItems: 'center', textAlign: 'center', gap: 10 }}><img src="/media/logo.webp" alt="" style={{ width: 110, height: 110, borderRadius: 30, objectFit: 'cover', background: 'var(--teal)' }} /><b>{u.username}</b><span className="muted" style={{ fontSize: 13 }}>{u.email}</span><span className="chip">Logo Sobat Premium</span></div>)}</div></>;
+function Photos({ d, head, reload }) {
+  const [busy, setBusy] = useState('');
+  const upload = async (u, e) => {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    setBusy(u.id);
+    try {
+      const media = await uploadFile(file, 1200);
+      if (media?.type !== 'image') throw new Error('Pilih file foto.');
+      await api(`/api/admin/users/${u.id}`, { method: 'PUT', body: { action: 'avatar', src: media.src } });
+      toast('Foto profil diperbarui', 'ok'); reload();
+    } catch (e) { toast(e.message, 'err'); }
+    finally { setBusy(''); }
+  };
+  const reset = async u => {
+    setBusy(u.id);
+    try { await api(`/api/admin/users/${u.id}`, { method: 'PUT', body: { action: 'avatar' } }); toast('Foto profil direset', 'ok'); reload(); }
+    catch (e) { toast(e.message, 'err'); }
+    finally { setBusy(''); }
+  };
+  return <>{head('Foto Profil')}<div className="grid-all">{d.users.map(u => <div key={u.id} className="card" style={{ padding: 18, alignItems: 'center', textAlign: 'center', gap: 10 }}><img src={u.avatar || '/media/logo.webp'} alt={`Foto profil ${u.username}`} style={{ width: 110, height: 110, borderRadius: 30, objectFit: 'cover', background: 'var(--teal)' }} /><b>{u.username}</b><span className="muted" style={{ fontSize: 13 }}>{u.email}</span><label className="btn btn-soft btn-xs">{busy === u.id ? 'Menyimpan...' : 'Unggah foto'}<input type="file" accept="image/*" disabled={!!busy} className="sr" onChange={e => upload(u, e)} /></label><button className="btn btn-ghost btn-xs" disabled={!!busy} onClick={() => reset(u)}>Reset foto</button></div>)}</div></>;
 }
 function Homepage({ d, reload, head }) {
   const [h, setH] = useState(() => structuredClone(d.home)), [s, setS] = useState({ menuLabel: d.settings.menuLabel });
@@ -167,7 +196,7 @@ function Payment({ d, reload, head }) {
   const F = (k, l, type = 'text') => <div className="field"><label>{l}</label><input className="input" type={type} value={s[k] ?? ''} onChange={set(k)} /></div>;
   return <>{head('Pembayaran & Notifikasi')}
     <div className="panel" style={{ margin: '0 0 16px' }}><h3 className="h3">Status integrasi server</h3>
-      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Kunci rahasia disimpan di file <code>.env.local</code> di server, tidak bisa dibaca dari browser. Mode pembayaran: <b>KiPay live</b> · Database: <b>{d.store === 'firestore' ? 'Firebase Firestore' : 'File lokal (FIREBASE_SERVICE_ACCOUNT belum diisi)'}</b>.</p>
+      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Kunci rahasia dikelola di environment server dan tidak bisa dibaca dari browser. Mode pembayaran: <b>{d.kipayMode === 'live' ? 'KiPay live' : 'KiPay belum dikonfigurasi'}</b> · Database: <b>{d.store === 'firestore' ? 'Firebase Firestore' : 'File lokal'}</b>.</p>
       <div className="grid-2"><E k="firestore" l="Firebase Admin (FIREBASE_SERVICE_ACCOUNT)" /><E k="kipay" l="KIPAY_API_KEY" /><E k="webhook" l="KIPAY_WEBHOOK_SECRET" /><E k="telegram" l="Telegram (TG_BOT_TOKEN, TG_CHAT_ID)" /><E k="whatsapp" l="WhatsApp (FONNTE_TOKEN, WA_TARGET)" /><E k="session" l="SESSION_SECRET" /></div>
       {d.payLink && <div className="notice" style={{ marginTop: 14 }}>Link pembayaran cadangan: <a className="link-blue" href={d.payLink} target="_blank" rel="noopener" style={{ wordBreak: 'break-all' }}>{d.payLink}</a></div>}
       <div className="notice" style={{ marginTop: 14 }}>URL webhook untuk dashboard KiPay: <b style={{ wordBreak: 'break-all' }}>{hook}</b></div>

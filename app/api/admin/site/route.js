@@ -9,7 +9,7 @@ import { ok, handle, body, str, num } from '@/lib/api';
 import { isSafeLink } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 export const GET = handle(async () => {
-  await requireAdmin(); const d = structuredClone((await db()));
+  await requireAdmin(); const d = structuredClone((await db({ fresh: true })));
   delete d.demoTx; delete d.secret; delete d.flags; const { secret, ...settings } = d.settings;
   d.users = d.users.map(u => { const x = publicUser(u); x.streak = streakOf(structuredClone(u)); return x; });
   d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; });
