@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// =====================================================================
+//  SOBAT PREMIUM — Firestore Security Rules
+//  Arsitektur: semua baca/tulis data dilakukan server Next.js memakai
+//  Firebase Admin SDK (Admin SDK tidak terkena rules). Jadi dari browser:
+//    - konten katalog & media base64 boleh DIBACA (opsional, untuk klien lain)
+//    - SEMUA penulisan ditolak
+//    - data sensitif (user, pesanan, voucher, pembayaran, log) tertutup total
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Katalog publik (hanya baca) ----------
+    match /products/{id}     { allow read: if true; allow write: if false; }
+    match /infos/{id}        { allow read: if true; allow write: if false; }
+    match /news/{id}         { allow read: if true; allow write: if false; }
+    match /logos/{id}        { allow read: if true; allow write: if false; }
+    match /footerLinks/{id}  { allow read: if true; allow write: if false; }
+    match /menu/{id}         { allow read: if true; allow write: if false; }
+
+    // Pengaturan tampilan publik (tanpa rahasia)
+    match /site/{doc} {
+      allow read: if doc in ['home', 'settings', 'privacy', 'meta'];
+      allow write: if false;
+    }
+
+    // Testimoni yang ditampilkan + komentarnya
+    match /testimonials/{id} {
+      allow read: if resource.data.status == 'tampil';
+      allow write: if false;
+    }
+    match /comments/{id} { allow read: if true; allow write: if false; }
+
+    // Media base64: media/{nama} (metadata) + media/{nama}/chunks/{i} (potongan base64)
+    match /media/{name} {
+      allow read: if true;
+      allow write: if false;
+      match /chunks/{chunk} { allow read: if true; allow write: if false; }
+    }
+
+    // ---------- Tertutup total (hanya server) ----------
+    // users, orders, vouchers, payments, activity, notifLog, private, dll.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

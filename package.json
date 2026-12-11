@@ -1,0 +1,25 @@
+{
+  "name": "sobat-premium",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "node scripts/reset-db.mjs",
+    "reset-admin": "node scripts/reset-admin.mjs",
+    "telegram:webhook": "node --env-file=.env.local scripts/setup-telegram.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.18",
+    "motion": "^11.11.17",
+    "next": "^15.5.0",
+    "qrcode-generator": "^1.4.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1"
+  }
+}

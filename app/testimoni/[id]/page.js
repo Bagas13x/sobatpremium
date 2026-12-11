@@ -1,0 +1,18 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { db } from '@/lib/db';
+import { currentUser } from '@/lib/auth';
+import { pubT } from '@/lib/view';
+import TestiCard from '@/components/TestiCard';
+import Comments from './Comments';
+export default async function Page({ params }) {
+  const { id } = await params; const d = (await db()), u = await currentUser();
+  const t = d.testimonials.find(x => x.id === id && (x.status === 'tampil' || u?.role === 'admin')); if (!t) notFound();
+  const cs = d.comments.filter(c => c.tid === id).sort((a, b) => a.at - b.at).map(c => { const cu = d.users.find(x => x.id === c.userId); return { ...c, name: cu?.username || 'Pengguna', avatar: cu?.avatar || '' }; });
+  return (
+    <div className="narrow" style={{ padding: '10px 0 60px' }}><Link href="/testimoni" className="btn btn-ghost btn-sm">Semua testimoni</Link>
+      <div style={{ marginTop: 18 }}><TestiCard t={pubT(d, t)} me={u?.id} full /></div>
+      <Comments tid={id} list={cs} me={u ? { id: u.id, admin: u.role === 'admin' } : null} />
+    </div>
+  );
+}

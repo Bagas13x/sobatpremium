@@ -1,0 +1,9 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "chunks", "fieldPath": "d", "indexes": [] },
+    { "collectionGroup": "orders", "fieldPath": "items", "indexes": [] },
+    { "collectionGroup": "news", "fieldPath": "content", "indexes": [] },
+    { "collectionGroup": "notifLog", "fieldPath": "text", "indexes": [] }
+  ]
+}

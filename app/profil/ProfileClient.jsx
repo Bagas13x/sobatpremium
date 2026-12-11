@@ -1,0 +1,41 @@
+'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { IArrow } from '@/components/Icons';
+import { api, toast, confirmBox, refreshMe, waLink } from '@/lib/client';
+export default function ProfileClient({ user, wa, children }) {
+  const router = useRouter();
+  const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
+  const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
+  const save = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profil diperbarui', 'ok'); router.refresh(); } catch (er) { toast(er.message, 'err'); } };
+  const changePw = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: pw }); setPw({ oldPassword: '', newPassword: '' }); toast('Password diganti', 'ok'); } catch (er) { toast(er.message, 'err'); } };
+  const logout = async () => { if (!await confirmBox('Keluar dari akun ini?', 'Logout', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Sampai jumpa lagi'); router.push('/'); router.refresh(); };
+  const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
+  return (
+    <div className="narrow">
+      <div className="page-bar"><h1 style={{ fontFamily: 'var(--f-body)', fontWeight: 800, fontSize: 'clamp(34px,4vw,46px)' }}>Profil</h1><Link href="/" className="btn btn-blue">Balik ke Beranda</Link></div>
+      <div className="panel" style={{ boxShadow: 'var(--shadow)', border: 0 }}>
+        <div className="prof-photo">
+          <div className="pic"><img src="/media/logo.webp" alt="Logo Sobat Premium" /></div>
+          {user.role === 'admin' && <Link href="/admin" className="circle-go" aria-label="Buka Dashboard Admin" title="Buka Dashboard Admin"><IArrow /></Link>}
+        </div>
+        <form onSubmit={save} className="form-stack" style={{ marginTop: 22 }}>
+          <div className="field"><label htmlFor="pu" style={{ fontSize: 18, fontWeight: 500 }}>Username</label><input className="input" id="pu" value={f.username} onChange={set('username')} required maxLength={40} /></div>
+          <div className="field"><label htmlFor="pe" style={{ fontSize: 18, fontWeight: 500 }}>Gmail</label><input className="input" id="pe" type="email" value={f.email} onChange={set('email')} required autoCapitalize="off" /></div>
+          <div className="field"><label htmlFor="ph" style={{ fontSize: 18, fontWeight: 500 }}>No Telepon <span className="req">*</span> <span className="warn-red">Pastikan menggunakan Nomor Whatsapp aktif ya!</span></label><input className="input" id="ph" inputMode="tel" placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" value={f.phone} onChange={set('phone')} /></div>
+          <button className="btn btn-blue btn-xl btn-block">Perbarui</button>
+        </form>
+        <details style={{ marginTop: 18 }}><summary style={{ cursor: 'pointer', fontWeight: 600 }}>Ganti password</summary>
+          <form onSubmit={changePw} className="form-stack" style={{ marginTop: 12 }}>
+            <input className="input" type="password" placeholder="Password lama" autoComplete="current-password" value={pw.oldPassword} onChange={e => setPw(x => ({ ...x, oldPassword: e.target.value }))} required />
+            <input className="input" type="password" placeholder="Password baru (min. 6)" autoComplete="new-password" minLength={6} value={pw.newPassword} onChange={e => setPw(x => ({ ...x, newPassword: e.target.value }))} required />
+            <button className="btn btn-ghost">Simpan password baru</button>
+          </form></details>
+        <p className="muted" style={{ fontSize: 15, marginTop: 14 }}>Lupa password? Konfirmasi ke <a href={waLink(wa, `Halo admin, saya ${user.username} (${user.email}) lupa password akun Sobat Premium.`)} target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>admin</a></p>
+      </div>
+      <div style={{ marginTop: 18 }}>{children}</div>
+      <button className="btn btn-ghost btn-xl btn-block" style={{ margin: '14px 0 40px' }} onClick={logout}>Logout</button>
+    </div>
+  );
+}

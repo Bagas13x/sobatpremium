@@ -1,0 +1,82 @@
+import Link from 'next/link';
+import { db } from '@/lib/db';
+import { currentUser } from '@/lib/auth';
+import { streakOf } from '@/lib/orders';
+import { rp } from '@/lib/format';
+import { pubT } from '@/lib/view';
+import Split from '@/components/Split';
+import HeroCoin from '@/components/HeroCoin';
+import { PromoBar, DragRow, Popup } from '@/components/HomeBits';
+import { ProductCard, NewsCard, InfoCard } from '@/components/Cards';
+import StreakCard from '@/components/StreakCard';
+import TestiCard from '@/components/TestiCard';
+import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
+
+const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
+const DOODLE = <svg viewBox="0 0 120 120" fill="none" stroke="#141824" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 70c10-30 30-40 45-25s-5 35 15 40 25-25 25-25" /><path d="M78 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F8D34A" /><circle cx="28" cy="30" r="8" fill="#F2A7CF" /></svg>;
+
+export default async function Home() {
+  const d = (await db()), h = d.home, u = await currentUser();
+  const hero = d.products.find(p => p.hero) || d.products[0];
+  const best = [...d.products].sort((a, b) => (b.best - a.best) || (b.sold - a.sold)).slice(0, 6);
+  const news = [...d.news].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
+  const today = new Date();
+  const promos = d.vouchers.filter(v => v.active && !v.ownerId && v.showHome !== false && (!v.expires || new Date(v.expires + 'T23:59:59+07:00') >= today) && (!v.quota || v.used < v.quota))
+    .map(v => ({ t: 'Pakai kode', o: v.code, a: (v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`) + (v.productId ? ` untuk ${d.products.find(p => p.id === v.productId)?.title || 'produk tertentu'}` : '') }));
+  const cats = [...new Set(d.products.map(p => p.category))].slice(0, 5);
+  const logos = d.logos.filter(l => l.media?.src);
+  const row = n => Array.from({ length: Math.max(2, Math.ceil(12 / Math.max(1, logos.length))) * 2 }, () => logos).flat().slice(0, n);
+  const streak = u ? streakOf(structuredClone(u)) : null;
+  const testis = d.testimonials.filter(t => t.status === 'tampil').slice(0, 3);
+  const pv = d.vouchers.reduce((m, v) => (m[v.id] = v, m), {});
+  return (
+    <>
+      <section className="hero"><div className="wrap">
+        <div className="hero-card">
+          <div className="doodle hide-port" style={{ width: 120, right: '4%', top: '6%' }} data-speed="0.6">{DOODLE}</div>
+          <div className="hero-grid">
+            <div>
+              <Split as="h1" className="h1" text={h.headline} />
+              <Split as="div" className="sub-red" text={h.red} />
+              <p className="tagline">{h.tagline}</p>
+              <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Lihat semua layanan <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Baca testimoni</Link></div>
+              <div className="hero-meta"><span className="tag-sticker">( {h.sticker} )</span><div className="barcode" aria-hidden>{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ width: [1, 2, 1, 3, 1, 2][i % 6] }} />)}</div><span className="mini">Bayar QRIS dari e-wallet apa pun, detail akun dikirim ke halaman pesananmu.</span></div>
+            </div>
+            <HeroCoin coin={h.coin} hero={hero && { id: hero.id, title: hero.title, price: hero.price, duration: hero.duration, media: hero.media }} />
+          </div>
+        </div>
+        <PromoBar promos={promos} />
+        <div className="cats" style={{ gridTemplateColumns: `repeat(${cats.length},1fr)` }}>{cats.map(c => <Link key={c} href={`/produk?k=${encodeURIComponent(c)}`}><span className="ic">{CAT_ICONS[c] || CAT_ICONS['App Premium']}</span>{c}<small>{SUB[c] || 'apps'}</small></Link>)}</div>
+      </div></section>
+
+      <section className="section" style={{ paddingTop: 20 }}><div className="wrap">
+        <div className="sec-head"><div className="left"><span className="eyebrow">Paling sering dibeli</span><h2 className="h2 split" aria-label="Produk Terbaik"><span className="w"><span className="wi">Produk</span></span> <span className="w"><span className="wi tone">Terbaik</span></span></h2></div><Link className="link-soft" href="/produk">Semua Layanan &gt;</Link></div>
+        <div className="grid-p3">{best.map((p, i) => <ProductCard key={p.id} p={p} rank={i + 1} voucher={pv[p.voucherId]?.active ? pv[p.voucherId] : null} />)}</div>
+      </div></section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap"><div className="sec-head"><div className="left"><span className="eyebrow">Biar belanja makin tenang</span><Split className="h2" text="Informasi" /></div><Link className="link-more" href="/informasi">Semua informasi <IArrow /></Link></div></div>
+        <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
+      </section>
+
+      {logos.length > 0 && <div className="mq" aria-label="Layanan dan mitra">
+        {[0, 1].map(r => <div key={r} className={'mq-row' + (r ? ' rev' : '')}>{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
+          <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={l.media.src} alt={l.name} loading="lazy" /></span><span className="lbl">{l.name}</span></Link>
+          <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>)}
+      </div>}
+
+      <section className="section"><div className="wrap">
+        <div className="sec-head"><div className="left"><span className="eyebrow">Kabar terbaru</span><Split className="h2" text="Sobat News" /></div><Link className="link-more" href="/news">Semua berita <IArrow /></Link></div>
+        <div className="grid-news">{news.map(n => <NewsCard key={n.id} n={n} />)}</div>
+      </div></section>
+
+      <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><StreakCard streak={streak} loggedIn={!!u} target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers} /></div></section>
+
+      <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
+        <div className="sec-head"><div className="left"><span className="eyebrow">Kata mereka</span><Split className="h2" text="Testimoni Sobat" /></div><Link className="link-more" href="/testimoni">Semua testimoni <IArrow /></Link></div>
+        <div className="grid-testi">{testis.map(t => <TestiCard key={t.id} t={pubT(d, t)} me={u?.id} />)}</div>
+      </div></section>
+      <Popup p={h.popup} />
+    </>
+  );
+}
