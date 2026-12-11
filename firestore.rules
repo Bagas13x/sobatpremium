@@ -25,7 +25,8 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Testimoni yang ditampilkan + komentarnya
+    // Interaksi testimoni ditulis lewat API server menggunakan Firebase Admin SDK.
+    // Admin SDK melewati rules; akses langsung dari klien tetap hanya-baca.
     match /testimonials/{id} {
       allow read: if resource.data.status == 'tampil';
       allow write: if false;

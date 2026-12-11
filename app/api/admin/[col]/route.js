@@ -4,7 +4,16 @@ import { COLLECTIONS, clean } from '@/lib/collections';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
 import { sid } from '@/lib/format';
+import { revalidatePath } from 'next/cache';
 export const dynamic = 'force-dynamic';
+function refreshInfoPages(col) {
+  if (col !== 'infos') return;
+  revalidatePath('/', 'page');
+  revalidatePath('/news', 'page');
+  revalidatePath('/news/[id]', 'page');
+  revalidatePath('/informasi', 'page');
+  revalidatePath('/informasi/[id]', 'page');
+}
 export const GET = handle(async (req, ctx) => { await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404); return ok({ items: (await db())[col] }); });
 export const POST = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
@@ -17,5 +26,6 @@ export const POST = handle(async (req, ctx) => {
     logAct(d, a.id, `Admin menambah ${COLLECTIONS[col].label}: ${it.title || it.name || it.code || it.label}`);
     return it;
   });
+  refreshInfoPages(col);
   return ok({ item });
 });

@@ -12,6 +12,7 @@ import StreakCard from '@/components/StreakCard';
 import TestiCard from '@/components/TestiCard';
 import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
 
+export const dynamic = 'force-dynamic';
 const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
 const DOODLE = <svg viewBox="0 0 120 120" fill="none" stroke="#141824" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 70c10-30 30-40 45-25s-5 35 15 40 25-25 25-25" /><path d="M78 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F8D34A" /><circle cx="28" cy="30" r="8" fill="#F2A7CF" /></svg>;
 
@@ -54,7 +55,7 @@ export default async function Home() {
       </div></section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <div className="wrap"><div className="sec-head"><div className="left"><Split className="h2" text="Sobat News" /></div><Link className="link-more" href="/informasi">Semua Sobat News <IArrow /></Link></div></div>
+        <div className="wrap"><div className="sec-head"><div className="left"><Split className="h2" text="Sobat News" /></div><Link className="link-more" href="/news">Semua Sobat News <IArrow /></Link></div></div>
         <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
       </section>
 

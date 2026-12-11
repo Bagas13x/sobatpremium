@@ -1,13 +1,23 @@
 import { update } from '@/lib/db';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { COLLECTIONS, clean } from '@/lib/collections';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
+function refreshInfoPages(col) {
+  if (col !== 'infos') return;
+  revalidatePath('/', 'page');
+  revalidatePath('/news', 'page');
+  revalidatePath('/news/[id]', 'page');
+  revalidatePath('/informasi', 'page');
+  revalidatePath('/informasi/[id]', 'page');
+}
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col, id } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
   const b = await body(req);
   if (b.move) { // ubah urutan
     await update(d => { const L = d[col], i = L.findIndex(x => x.id === id), j = i + (b.move > 0 ? 1 : -1); if (i >= 0 && j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; });
+    refreshInfoPages(col);
     return ok({});
   }
   const data = clean(col, b, false);
@@ -19,10 +29,12 @@ export const PUT = handle(async (req, ctx) => {
     logAct(d, a.id, `Admin mengubah ${COLLECTIONS[col].label}: ${it.title || it.name || it.code || it.label}`);
     return it;
   });
+  refreshInfoPages(col);
   return item ? ok({ item }) : fail('Data tidak ditemukan', 404);
 });
 export const DELETE = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col, id } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
   const done = await update(d => { const n = d[col].length; d[col] = d[col].filter(x => x.id !== id); if (col === 'vouchers') d.products.forEach(p => { if (p.voucherId === id) p.voucherId = ''; }); logAct(d, a.id, `Admin menghapus ${COLLECTIONS[col].label}`); return d[col].length < n; });
+  refreshInfoPages(col);
   return done ? ok({}) : fail('Data tidak ditemukan', 404);
 });
