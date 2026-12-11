@@ -43,18 +43,18 @@ export default function AuthForm({ mode }) {
     <div className="wrap auth">
       <div className="auth-art reveal"><div className="star" style={{ width: 90, height: 90, right: 24, top: 24 }}><Starburst /></div>
         <img src="/media/logo.webp" alt="" style={{ width: 120, borderRadius: 30, background: 'var(--teal)' }} />
-        <div><h2 className="display" style={{ fontSize: 'clamp(40px,5vw,64px)' }}>{reg ? 'Gabung jadi Sobat' : 'Masuk ke akunmu'}</h2><p style={{ opacity: .88, marginTop: 10, maxWidth: 360 }}>{reg ? 'Satu akun untuk semua aplikasi premiummu.' : 'Pantau pesanan, simpan troli, dan tulis testimoni.'}</p></div></div>
+        <div><h2 className="display" style={{ fontSize: 'clamp(40px,5vw,64px)' }}>{reg ? 'Gabung jadi Sobat' : 'Masuk ke akunmu'}</h2><p style={{ opacity: .88, marginTop: 10, maxWidth: 360 }}>{reg ? 'Satu akun buat semua aplikasi premium kamu.' : 'Cek pesanan, simpan troli, dan berbagi cerita.'}</p></div></div>
       <form className="panel form-stack reveal" onSubmit={submit} noValidate={!reg}>
         <h1 className="h2">{reg ? 'Daftar' : 'Masuk'}</h1>
         {reg && <div className="field"><label htmlFor="ru">Username</label><input className="input" id="ru" required maxLength={40} value={f.username} onChange={set('username')} /></div>}
-        <div className="field"><label htmlFor="le">Gmail</label><input className="input" id="le" type="email" required autoComplete={reg ? 'email' : 'username'} autoCapitalize="off" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="nama@gmail.com" value={f.email} onChange={set('email')} /></div>
-        {reg && <div className="field"><label htmlFor="rh">No Telepon <span className="req">*</span> <span className="warn-red">Pastikan menggunakan Nomor Whatsapp aktif ya!</span></label><input className="input" id="rh" inputMode="tel" required placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" value={f.phone} onChange={set('phone')} /></div>}
+        <div className="field"><label htmlFor="le">Email</label><input className="input" id="le" type="email" required autoComplete={reg ? 'email' : 'username'} autoCapitalize="off" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="nama@gmail.com" value={f.email} onChange={set('email')} /></div>
+        {reg && <div className="field"><label htmlFor="rh">Nomor WhatsApp <span className="req">*</span> <span className="warn-red">Pastikan nomor kamu aktif untuk info pesanan.</span></label><input className="input" id="rh" inputMode="tel" required placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" value={f.phone} onChange={set('phone')} /></div>}
         <Pw id="lp" label={reg ? 'Password (min. 6 karakter)' : 'Password'} auto={reg ? 'new-password' : 'current-password'} value={f.password} onChange={set('password')} />
         {err && <div role="alert" style={{ background: '#FDE8E3', borderRadius: 14, padding: '12px 14px' }}><p className="warn-red">{err}</p></div>}
         <button className="btn btn-blue btn-xl btn-block" type="submit" disabled={busy}>{busy ? 'Memproses...' : reg ? 'Buat akun' : 'Masuk'}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><span style={{ flex: 1, height: 1, background: 'var(--line)' }} /><span className="muted" style={{ fontSize: 13 }}>atau</span><span style={{ flex: 1, height: 1, background: 'var(--line)' }} /></div>
         <div ref={googleButton} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
-        {!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Login Google belum dikonfigurasi.</p>}
+        {!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Masuk dengan Google belum tersedia saat ini.</p>}
         <p className="muted" style={{ textAlign: 'center' }}>{reg ? <>Sudah punya akun? <Link href="/login" className="link-blue">Masuk</Link></> : <>Belum punya akun? <Link href="/daftar" className="link-blue">Daftar gratis</Link></>}</p>
         <Script src="https://accounts.google.com/gsi/client" onLoad={googleReady} strategy="afterInteractive" />
       </form>

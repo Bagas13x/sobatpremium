@@ -7,6 +7,7 @@ export const IPlus = p => <svg {...S(p)}><path d="M12 5v14M5 12h14" /></svg>;
 export const IEdit = p => <svg {...S({ size: 15, ...p })}><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>;
 export const IBell = p => <svg {...S({ size: 24, ...p })}><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" /></svg>;
 export const IGlobe = p => <svg {...S({ w: 1.8, ...p })}><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19" /></svg>;
+export const IMapPin = p => <svg {...S({ size: 18, ...p })}><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
 export const ILeft = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M15 5 7 12l8 7z" /></svg>;
 export const IRight = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m9 5 8 7-8 7z" /></svg>;
 export const ICard = () => <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M4 5h16a2 2 0 0 1 2 2v2H2V7a2 2 0 0 1 2-2zm-2 7h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3 3v1.5h5V15z" /></svg>;

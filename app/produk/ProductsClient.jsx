@@ -13,11 +13,11 @@ export default function ProductsClient({ products, initialCat }) {
   return (
     <>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
-        <input className="search-in" style={{ flex: 1, minWidth: 220 }} placeholder="Cari aplikasi premium..." value={q} onChange={e => setQ(e.target.value)} aria-label="Cari produk" />
+        <input className="search-in" style={{ flex: 1, minWidth: 220 }} placeholder="Cari aplikasi favoritmu..." value={q} onChange={e => setQ(e.target.value)} aria-label="Cari produk" />
         <select className="select" style={{ width: 'auto', borderRadius: 999, height: 56 }} value={sort} onChange={e => setSort(e.target.value)} aria-label="Urutkan"><option value="laris">Terlaris</option><option value="murah">Harga terendah</option><option value="mahal">Harga tertinggi</option><option value="baru">Terbaru</option></select>
       </div>
       <div className="tabs">{cats.map(c => <button key={c} className={'tab' + (c === cat ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}</div>
-      <div className="grid-p3 all" style={{ margin: '24px 0 50px' }}>{list.length ? list.map(p => <ProductCard key={p.id} p={p} voucher={p.voucher} />) : <div className="empty" style={{ gridColumn: '1/-1' }}><p className="h3">Produk tidak ditemukan</p><p>Coba kata kunci lain.</p></div>}</div>
+      <div className="grid-p3 all" style={{ margin: '24px 0 50px' }}>{list.length ? list.map(p => <ProductCard key={p.id} p={p} voucher={p.voucher} />) : <div className="empty" style={{ gridColumn: '1/-1' }}><p className="h3">Belum ketemu?</p><p>Coba kata kunci lain atau pilih kategori yang cocok.</p></div>}</div>
     </>
   );
 }

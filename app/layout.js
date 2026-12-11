@@ -10,7 +10,7 @@ import FirebaseAnalytics from '@/components/FirebaseAnalytics';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: { default: 'Sobat Premium — Aplikasi Premium Harga Pelajar', template: '%s · Sobat Premium' },
-  description: 'Toko akun aplikasi premium harga pelajar untuk belajar, kerja, dan hiburan. Bayar QRIS otomatis.',
+  description: 'Pilih aplikasi premium buat kuliah, kerja, atau hiburan. Bayar pakai QRIS, lalu pantau pesananmu dengan mudah.',
   icons: { icon: '/media/logo.webp' }
 };
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
