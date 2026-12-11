@@ -11,6 +11,7 @@
     "telegram:webhook": "node --env-file=.env.local scripts/setup-telegram.mjs"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
     "gsap": "^3.12.5",
