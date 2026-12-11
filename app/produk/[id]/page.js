@@ -22,7 +22,6 @@ export default async function Page({ params }) {
       <div className="pd-grid">
         <div className="pd-media" data-hover><Media m={p.media} title={p.title} /></div>
         <div>
-          <span className="chip" style={{ height: 38, padding: '0 18px', fontSize: 14.5 }}>{p.category}</span>
           <h1 className="pd-title">{p.title}</h1>
           <p style={{ color: '#4a5068', fontSize: 17 }}>{p.desc}</p>
           <ul className="feat">{String(p.features || '').split('\n').filter(Boolean).map((f, i) => <li key={i}>{f}</li>)}</ul>

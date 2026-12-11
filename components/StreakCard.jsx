@@ -13,7 +13,6 @@ export default function StreakCard({ streak, target = 7, reward = 20000, voucher
       <span className="streak-spark spark-c" aria-hidden="true" />
       <FlameBox num={st.progress} level={Math.max(1, st.progress)} off={off} />
       <div>
-        <span className="eyebrow">Streak belanja · {target} lunas = gratis 1 bulan</span>
         <h3 style={{ marginTop: 8 }}>{loggedIn ? (st.current ? `${st.current} hari beruntun` : 'Nyalakan apimu hari ini') : 'Masuk untuk menyalakan streak'}</h3>
         <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{loggedIn ? `${st.progress} dari ${target} pesanan lunas menuju voucher ${rp(reward)}. Streak tersimpan di akunmu.` : 'Setiap pesanan lunas menambah api. Data streak tersimpan di masing-masing akun.'}</p>
         <div className="streak-days">{Array.from({ length: target }, (_, i) => <span key={i} className={'sday' + (loggedIn && i < st.progress ? ' on' : '')} title={`Pesanan ke-${i + 1}`}><Flame level={i + 1} off={!(loggedIn && i < st.progress)} mini /></span>)}</div>

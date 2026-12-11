@@ -7,7 +7,7 @@ export default async function Page({ searchParams }) {
   const pv = d.vouchers.reduce((m, v) => (v.active && !v.ownerId && (m[v.id] = { code: v.code }), m), {});
   return (
     <div className="wrap">
-      <div className="page-head"><span className="eyebrow">Katalog lengkap</span><Split as="h1" className="h1" text="Semua Layanan" style={{ marginTop: 12 }} /></div>
+      <div className="page-head"><Split as="h1" className="h1" text="Semua Layanan" /></div>
       <ProductsClient products={d.products.map(p => ({ ...p, voucher: pv[p.voucherId] || null }))} initialCat={sp?.k || 'Semua'} />
     </div>
   );
