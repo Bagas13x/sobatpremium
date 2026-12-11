@@ -20,7 +20,7 @@ function Order({ o, u, active, wa, rewardValue }) {
       <div className="tot">Total: {rp(o.total)}{paid && o.payment?.unique_code ? <small className="muted" style={{ fontWeight: 500, fontSize: 13 }}> (dibayar {rp(o.payment.amount)})</small> : null}</div>
       <div className="info" style={{ marginTop: 0 }}>Pembatalan: {CANCEL[o.cancel || 'belum']}</div>
       {o.adminNote && <div className="admin-note">Catatan admin: {o.adminNote}</div>}
-      {o.comments.length > 0 && <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>{o.comments.map((c, i) => <div key={i} style={{ background: c.by === 'admin' ? 'var(--blue-l)' : '#F7F6F1', padding: '10px 14px', borderRadius: 14, fontSize: 14 }}><b>{c.by === 'admin' ? 'Admin' : 'Kamu'}</b> · <span className="muted">{fmtDT(c.at)}</span><br />{c.text}</div>)}</div>}
+      {o.comments.length > 0 && <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>{o.comments.map((c, i) => <div key={i} style={{ background: c.by === 'admin' ? 'var(--blue-l)' : '#fff', border: c.by === 'admin' ? 0 : '1px solid var(--line)', padding: '10px 14px', borderRadius: 14, fontSize: 14 }}><b>{c.by === 'admin' ? 'Admin' : 'Kamu'}</b> · <span className="muted">{fmtDT(c.at)}</span><br />{c.text}</div>)}</div>}
       <textarea ref={ta} className="textarea" style={{ marginTop: 14, minHeight: 110 }} placeholder="Tulis catatan untuk admin (opsional)" maxLength={500} />
       <div className="act"><button className="btn btn-wa" onClick={confirm}>Konfirmasi pesanan &amp; kirim ke admin</button><button className="round-ic blue" onClick={remind} aria-label="Ingatkan admin" title="Ingatkan admin"><IBell /></button></div>
       <div className="tools">

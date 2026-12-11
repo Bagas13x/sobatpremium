@@ -1,5 +1,5 @@
 // Media aman untuk server & client: video loop, gambar, atau sampul inisial.
-const PALS = [['#3A55C4', '#F8D34A', '#fff'], ['#F2A7CF', '#27406B', '#141824'], ['#27406B', '#F2A7CF', '#fff'], ['#F8D34A', '#3A55C4', '#141824'], ['#D9452B', '#F6F2E8', '#fff'], ['#4295B0', '#F8D34A', '#fff']];
+const PALS = [['#3A55C4', '#F8D34A', '#fff'], ['#F2A7CF', '#27406B', '#141824'], ['#27406B', '#F2A7CF', '#fff'], ['#F8D34A', '#3A55C4', '#141824'], ['#D9452B', '#fff', '#fff'], ['#4295B0', '#F8D34A', '#fff']];
 const hashStr = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 export function Cover({ title = 'SP', className = '' }) {
   const h = hashStr(title), [bg, ac, fg] = PALS[h % PALS.length];
