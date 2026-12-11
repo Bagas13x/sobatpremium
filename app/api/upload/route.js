@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 import { saveMedia } from '@/lib/media';
+import { firestoreEnabled } from '@/lib/store/firestore';
 import { requireUser } from '@/lib/auth';
 import { ok, fail, handle } from '@/lib/api';
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
 export const POST = handle(async req => {
   const u = await requireUser();
+  if ((process.env.VERCEL || process.env.VERCEL_ENV) && !firestoreEnabled()) return fail('Upload belum aktif: konfigurasi Firebase Admin belum dipasang di Vercel.', 503);
   const fd = await req.formData(); const f = fd.get('file');
   if (!f || typeof f === 'string') return fail('File tidak ditemukan');
   const ext = TYPES[f.type]; if (!ext) return fail('Format harus JPG, PNG, WEBP, GIF, MP4, atau WEBM');
