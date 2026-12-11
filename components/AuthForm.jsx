@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Starburst } from './Icons';
 import { api, toast, refreshMe } from '@/lib/client';
-const safeNext = n => (typeof n === 'string' && /^\/[a-z]/i.test(n) && !/^\/(login|daftar)/.test(n) && !n.startsWith('//')) ? n : '';
+const safeNext = n => (typeof n === 'string' && /^\/[a-z]/i.test(n) && !/^\/(login|daftar|profil)(?:\/|\?|$)/.test(n) && !n.startsWith('//')) ? n : '';
 function Pw({ id, label, auto, value, onChange }) {
   const [show, setShow] = useState(false);
   return <div className="field"><label htmlFor={id}>{label}</label><div style={{ position: 'relative' }}><input className="input" id={id} type={show ? 'text' : 'password'} required autoComplete={auto} autoCapitalize="off" autoCorrect="off" spellCheck={false} minLength={auto === 'new-password' ? 6 : 1} style={{ paddingRight: 90 }} value={value} onChange={e => onChange(e.target.value)} /><button type="button" className="btn btn-soft btn-xs" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }} onClick={() => setShow(!show)}>{show ? 'Tutup' : 'Lihat'}</button></div></div>;
@@ -14,6 +14,10 @@ export default function AuthForm({ mode }) {
   const reg = mode === 'register'; const router = useRouter(); const sp = useSearchParams(); const googleButton = useRef(null);
   const [f, setF] = useState({ username: '', email: '', phone: '', password: '' }); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const set = k => v => setF(x => ({ ...x, [k]: typeof v === 'string' ? v : v.target.value }));
+  const destination = user => {
+    const next = safeNext(sp.get('next')) || (user.role === 'admin' ? '/admin' : '/');
+    return user.role !== 'admin' && !user.phone ? `/profil?next=${encodeURIComponent(next)}` : next;
+  };
   const googleReady = () => {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
     if (!clientId || !googleButton.current || !window.google?.accounts?.id) return;
@@ -24,7 +28,7 @@ export default function AuthForm({ mode }) {
         try {
           const { user } = await api('/api/auth/google', { method: 'POST', body: { credential: response.credential } });
           await refreshMe(); toast('Berhasil masuk, halo ' + user.username, 'ok');
-          router.replace(safeNext(sp.get('next')) || (user.role === 'admin' ? '/admin' : '/')); router.refresh();
+          router.replace(destination(user)); router.refresh();
         } catch (er) { setErr(er.message); setBusy(false); }
       }
     });
@@ -36,7 +40,7 @@ export default function AuthForm({ mode }) {
     try {
       const { user } = await api(reg ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: f });
       await refreshMe(); toast(reg ? 'Akun berhasil dibuat' : 'Berhasil masuk, halo ' + user.username, 'ok');
-      router.replace(safeNext(sp.get('next')) || (user.role === 'admin' ? '/admin' : '/')); router.refresh();
+      router.replace(destination(user)); router.refresh();
     } catch (er) { setErr(er.message); setBusy(false); }
   };
   return (

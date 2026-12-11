@@ -5,6 +5,7 @@ import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
+  if (b.action === 'resetPassword' && id === a.id) return fail('Gunakan halaman profil untuk mengganti password akun admin sendiri.');
   if (b.action === 'avatar' && b.src !== undefined && (typeof b.src !== 'string' || !/^\/api\/media\/[\w-]+\.(jpg|jpeg|png|webp|gif)$/.test(b.src))) return fail('Foto profil harus berasal dari unggahan gambar.');
   const r = await update(d => {
     const u = d.users.find(x => x.id === id); if (!u) return { err: 'User tidak ditemukan' };

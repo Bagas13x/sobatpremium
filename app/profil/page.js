@@ -5,10 +5,12 @@ import { streakOf } from '@/lib/orders';
 import StreakCard from '@/components/StreakCard';
 import ProfileClient from './ProfileClient';
 export const metadata = { title: 'Profil' };
-export default async function Page() {
+const safeReturn = value => typeof value === 'string' && /^\/[a-z]/i.test(value) && !value.startsWith('//') && !/^\/(login|daftar|profil)(?:\/|\?|$)/.test(value) ? value : '';
+export default async function Page({ searchParams }) {
   const u = await currentUser(); if (!u) redirect('/login?next=/profil');
   const d = (await db());
-  return <ProfileClient user={publicUser(u)} wa={d.settings.waAdmin}>
+  const returnTo = !u.phone ? safeReturn((await searchParams)?.next) : '';
+  return <ProfileClient user={publicUser(u)} wa={d.settings.waAdmin} returnTo={returnTo}>
     <StreakCard streak={streakOf(structuredClone(u))} loggedIn target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers.filter(v => v.ownerId === u.id)} />
   </ProfileClient>;
 }

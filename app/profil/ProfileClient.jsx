@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IArrow } from '@/components/Icons';
 import { api, toast, confirmBox, refreshMe, waLink } from '@/lib/client';
-export default function ProfileClient({ user, wa, children }) {
+export default function ProfileClient({ user, wa, children, returnTo = '' }) {
   const router = useRouter();
   const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
-  const save = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profilmu berhasil diperbarui', 'ok'); router.refresh(); } catch (er) { toast(er.message, 'err'); } };
+  const save = async e => { e.preventDefault(); if (returnTo && !f.phone.trim()) return toast('Isi nomor WhatsApp untuk melanjutkan.', 'err'); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profilmu berhasil diperbarui', 'ok'); if (returnTo) { router.replace(returnTo); router.refresh(); } else router.refresh(); } catch (er) { toast(er.message, 'err'); } };
   const changePw = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: pw }); setPw({ oldPassword: '', newPassword: '' }); toast('Password berhasil diganti', 'ok'); } catch (er) { toast(er.message, 'err'); } };
   const logout = async () => { if (!await confirmBox('Yakin mau keluar dari akun?', 'Keluar', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Sampai jumpa lagi'); router.push('/'); router.refresh(); };
   const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
@@ -23,7 +23,7 @@ export default function ProfileClient({ user, wa, children }) {
         <form onSubmit={save} className="form-stack" style={{ marginTop: 22 }}>
           <div className="field"><label htmlFor="pu" style={{ fontSize: 18, fontWeight: 500 }}>Username</label><input className="input" id="pu" value={f.username} onChange={set('username')} required maxLength={40} /></div>
           <div className="field"><label htmlFor="pe" style={{ fontSize: 18, fontWeight: 500 }}>Email</label><input className="input" id="pe" type="email" value={f.email} onChange={set('email')} required autoCapitalize="off" /></div>
-          <div className="field"><label htmlFor="ph" style={{ fontSize: 18, fontWeight: 500 }}>Nomor WhatsApp <span className="req">*</span> <span className="warn-red">Pastikan nomor kamu aktif untuk info pesanan.</span></label><input className="input" id="ph" inputMode="tel" placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" value={f.phone} onChange={set('phone')} /></div>
+          <div className="field"><label htmlFor="ph" style={{ fontSize: 18, fontWeight: 500 }}>Nomor WhatsApp {returnTo && <span className="req">*</span>} <span className="warn-red">Pastikan nomor kamu aktif untuk info pesanan.</span></label><input className="input" id="ph" inputMode="tel" placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" value={f.phone} onChange={set('phone')} required={!!returnTo} /></div>
           <button className="btn btn-blue btn-xl btn-block">Perbarui</button>
         </form>
         <details style={{ marginTop: 18 }}><summary style={{ cursor: 'pointer', fontWeight: 600 }}>Ganti password</summary>
