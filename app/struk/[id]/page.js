@@ -25,7 +25,7 @@ export default async function Page({ params }) {
         </div><hr />
         <table><thead><tr><th>ITEM</th><th>QTY</th><th className="r">HARGA SATUAN</th><th className="r">JUMLAH</th></tr></thead>
           <tbody>{o.items.map(i => <tr key={i.pid}><td>{i.title}</td><td>{i.qty}</td><td className="r">{rp(i.price)}</td><td className="r">{rp(i.price * i.qty)}</td></tr>)}</tbody></table>
-        <p className="sub">SUBTOTAL: {rp(o.subtotal)}</p><p className="sub">PAJAK: {rp(o.tax)}</p>{o.discount > 0 && <p className="sub">DISKON ({o.voucher}): -{rp(o.discount)}</p>}
+        <p className="sub">SUBTOTAL: {rp(o.subtotal)}</p><p className="sub">PAJAK: {rp(o.tax)}</p>{o.discount > 0 && <p className="sub">DISKON ({o.voucher}): -{rp(o.discount)}</p>}{o.paymentAdjustment > 0 && <p className="sub">PENYESUAIAN MINIMUM QRIS: {rp(o.paymentAdjustment)}</p>}
         <p className="tot">TOTAL: {rp(o.total)}</p>
         {o.payment?.unique_code ? <p className="sub">Dibayar via QRIS: {rp(o.payment.amount)} (termasuk kode unik {rp(o.payment.unique_code)})</p> : null}<hr />
         <div className="sig"><div className="qr" title="Kode verifikasi" dangerouslySetInnerHTML={{ __html: q.createSvgTag({ cellSize: 3, margin: 2, scalable: true }) }} /><div className="f"><b>{s.founder}</b><img src="/media/signature.png" alt="Tanda tangan founder" style={{ width: 200, height: 76, objectFit: 'contain', display: 'block', margin: '4px auto' }} /><div style={{ fontSize: 14 }}>{s.founderName}</div></div></div>

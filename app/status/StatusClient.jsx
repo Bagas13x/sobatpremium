@@ -18,6 +18,7 @@ function Order({ o, u, active, wa, rewardValue }) {
       <div className="info">Akun: {u.username}<br />Email: {u.email}<br />HP: {u.phone || '-'}</div>
       <div className="items">{o.items.map(i => <span key={i.pid}>{i.title} × {i.qty} — {rp(i.price * i.qty)}</span>)}</div>
       <div className="tot">Total: {rp(o.total)}{paid && o.payment?.unique_code ? <small className="muted" style={{ fontWeight: 500, fontSize: 13 }}> (dibayar {rp(o.payment.amount)})</small> : null}</div>
+      {!!o.paymentAdjustment && <div className="info" style={{ marginTop: 0 }}>Termasuk penyesuaian minimum QRIS: {rp(o.paymentAdjustment)}</div>}
       <div className="info" style={{ marginTop: 0 }}>Pembatalan: {CANCEL[o.cancel || 'belum']}</div>
       {o.adminNote && <div className="admin-note">Catatan admin: {o.adminNote}</div>}
       {o.comments.length > 0 && <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>{o.comments.map((c, i) => <div key={i} style={{ background: c.by === 'admin' ? 'var(--blue-l)' : '#fff', border: c.by === 'admin' ? 0 : '1px solid var(--line)', padding: '10px 14px', borderRadius: 14, fontSize: 14 }}><b>{c.by === 'admin' ? 'Admin' : 'Kamu'}</b> · <span className="muted">{fmtDT(c.at)}</span><br />{c.text}</div>)}</div>}

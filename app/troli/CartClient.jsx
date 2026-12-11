@@ -65,6 +65,7 @@ export default function CartClient({ rewardValue }) {
         <div className="sum-row"><span>Subtotal</span><b>{rp(quote?.subtotal)}</b></div>
         <div className="sum-row"><span>Pajak</span><b>{rp(quote?.tax)}</b></div>
         {quote?.discount > 0 && <div className="sum-row"><span>Diskon ({quote.voucher})</span><b style={{ color: 'var(--green)' }}>-{rp(quote.discount)}</b></div>}
+        {quote?.paymentAdjustment > 0 && <div className="sum-row"><span>Penyesuaian minimum QRIS</span><b>{rp(quote.paymentAdjustment)}</b></div>}
         <p style={{ fontWeight: 700, margin: '14px 0 4px', fontSize: 17 }}>Punya kode voucher?</p>
         <div className="voucher-row"><input className="input" placeholder="Masukkan kode" value={vcode} onChange={e => setVcode(e.target.value.toUpperCase())} aria-label="Kode voucher" />
           {applied && !quote?.voucherErr ? <button className="btn btn-danger" onClick={() => { setApplied(''); setVcode(''); }}>Hapus</button> : <button className="btn btn-blue" onClick={() => { if (!vcode.trim()) return toast('Masukkan kode voucher'); setApplied(vcode.trim()); }}>Pakai</button>}</div>
