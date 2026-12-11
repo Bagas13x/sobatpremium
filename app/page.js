@@ -7,7 +7,7 @@ import { pubT } from '@/lib/view';
 import Split from '@/components/Split';
 import HeroCoin from '@/components/HeroCoin';
 import { PromoBar, DragRow, Popup } from '@/components/HomeBits';
-import { ProductCard, NewsCard, InfoCard } from '@/components/Cards';
+import { ProductCard, InfoCard } from '@/components/Cards';
 import StreakCard from '@/components/StreakCard';
 import TestiCard from '@/components/TestiCard';
 import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
@@ -19,7 +19,6 @@ export default async function Home() {
   const d = (await db()), h = d.home, u = await currentUser();
   const hero = d.products.find(p => p.hero) || d.products[0];
   const best = [...d.products].sort((a, b) => (b.best - a.best) || (b.sold - a.sold)).slice(0, 6);
-  const news = [...d.news].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
   const today = new Date();
   const promos = d.vouchers.filter(v => v.active && !v.ownerId && v.showHome !== false && (!v.expires || new Date(v.expires + 'T23:59:59+07:00') >= today) && (!v.quota || v.used < v.quota))
     .map(v => ({ t: 'Pakai kode', o: v.code, a: (v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`) + (v.productId ? ` untuk ${d.products.find(p => p.id === v.productId)?.title || 'produk tertentu'}` : '') }));
@@ -50,12 +49,12 @@ export default async function Home() {
       </div></section>
 
       <section className="section" style={{ paddingTop: 20 }}><div className="wrap">
-        <div className="sec-head"><div className="left"><span className="eyebrow">Paling sering dibeli</span><h2 className="h2 split" aria-label="Produk Terbaik"><span className="w"><span className="wi">Produk</span></span> <span className="w"><span className="wi tone">Terbaik</span></span></h2></div><Link className="link-soft" href="/produk">Semua Layanan &gt;</Link></div>
+        <div className="sec-head"><div className="left"><h2 className="h2 split" aria-label="Produk Terbaik"><span className="w"><span className="wi">Produk</span></span> <span className="w"><span className="wi tone">Terbaik</span></span></h2></div><Link className="link-soft" href="/produk">Semua Layanan &gt;</Link></div>
         <div className="grid-p3">{best.map((p, i) => <ProductCard key={p.id} p={p} rank={i + 1} voucher={pv[p.voucherId]?.active ? pv[p.voucherId] : null} />)}</div>
       </div></section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <div className="wrap"><div className="sec-head"><div className="left"><span className="eyebrow">Biar belanja makin tenang</span><Split className="h2" text="Informasi" /></div><Link className="link-more" href="/informasi">Semua informasi <IArrow /></Link></div></div>
+        <div className="wrap"><div className="sec-head"><div className="left"><Split className="h2" text="Sobat News" /></div><Link className="link-more" href="/informasi">Semua Sobat News <IArrow /></Link></div></div>
         <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
       </section>
 
@@ -65,15 +64,10 @@ export default async function Home() {
           <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>)}
       </div>}
 
-      <section className="section"><div className="wrap">
-        <div className="sec-head"><div className="left"><span className="eyebrow">Kabar terbaru</span><Split className="h2" text="Sobat News" /></div><Link className="link-more" href="/news">Semua berita <IArrow /></Link></div>
-        <div className="grid-news">{news.map(n => <NewsCard key={n.id} n={n} />)}</div>
-      </div></section>
-
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><StreakCard streak={streak} loggedIn={!!u} target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers} /></div></section>
 
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-        <div className="sec-head"><div className="left"><span className="eyebrow">Kata mereka</span><Split className="h2" text="Testimoni Sobat" /></div><Link className="link-more" href="/testimoni">Semua testimoni <IArrow /></Link></div>
+        <div className="sec-head"><div className="left"><Split className="h2" text="Testimoni Sobat" /></div><Link className="link-more" href="/testimoni">Semua testimoni <IArrow /></Link></div>
         <div className="grid-testi">{testis.map(t => <TestiCard key={t.id} t={pubT(d, t)} me={u?.id} />)}</div>
       </div></section>
       <Popup p={h.popup} />
