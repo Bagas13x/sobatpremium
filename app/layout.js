@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import PageFX from '@/components/PageFX';
 import Gate from '@/components/Gate';
 import FirebaseAnalytics from '@/components/FirebaseAnalytics';
+import MaintenanceScreen from '@/components/MaintenanceScreen';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -16,7 +17,12 @@ export const metadata = {
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children }) {
-  const d = (await db());
+  let d;
+  try { d = await db(); }
+  catch (error) {
+    console.error('[maintenance] Gagal memuat data aplikasi:', error);
+    return <html lang="id"><body><MaintenanceScreen /></body></html>;
+  }
   return (
     <html lang="id">
       <head>

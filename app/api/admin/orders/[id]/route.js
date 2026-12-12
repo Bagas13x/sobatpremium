@@ -27,7 +27,6 @@ export const PUT = handle(async (req, ctx) => {
     if (b.action === 'approveCancel') notify(`[BATAL DISETUJUI] Pesanan #${id}\nRefund: ${rp(o.total)}`, 'pembatalan');
     return ok({});
   }
-  // simpan status, catatan admin, balasan
   await update(d => {
     const x = d.orders.find(q => q.id === id);
     if (b.status && STATUS[b.status] && b.status !== x.status) { x.status = b.status; logAct(d, x.userId, `Status #${id.slice(0, 8)} → ${STATUS[b.status]}`); }
