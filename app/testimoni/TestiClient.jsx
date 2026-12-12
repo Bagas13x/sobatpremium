@@ -35,7 +35,7 @@ export default function TestiClient({ list, me, products }) {
   return (
     <>
       {me ? <div className="panel" id="tulis" style={{ marginBottom: 30 }}><h3 className="h3" style={{ marginBottom: 14 }}>Ceritakan pengalamanmu</h3>
-        <RichEditor ref={ed} placeholder="Gimana pengalaman belanjamu? Ceritakan di sini." foot={<div className="editor-foot">
+        <RichEditor ref={ed} plainOnly placeholder="Gimana pengalaman belanjamu? Ceritakan di sini." foot={<div className="editor-foot">
           <div><b>Rating:</b> <button type="button" className="btn-outline-soft" onClick={() => setRateOn(!rateOn)}>{rateOn ? 'Matikan Rating' : 'Aktifkan Rating'}</button>
             {rateOn && <span className="rate-pick">{[1, 2, 3, 4, 5].map(i => <button type="button" key={i} className={i <= rating ? 'on' : ''} onClick={() => setRating(i)} aria-label={`${i} bintang`}><IStar /></button>)}</span>}</div>
           <div><b>Produk:</b> <button type="button" className="link-blue" onClick={pick}>{pid ? products.find(p => p.id === pid)?.title : '+ Pilih Produk'}</button></div></div>} />

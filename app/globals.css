@@ -304,6 +304,8 @@ main{min-height:70vh}
 .toolbar .sep{width:1px;height:34px;background:#D2D3D9;margin:0 6px}
 .toolbar .ico{width:48px;padding:0;display:grid;place-items:center}
 .editable{min-height:180px;padding:18px 20px;outline:none}
+.textarea-editor{width:100%;display:block;resize:vertical;border:0;border-radius:0;background:#fff;font:inherit;color:inherit}
+.textarea-editor:focus{outline:none;box-shadow:none}
 .editable:empty::before{content:attr(data-ph);color:#A0A4B2}
 .editor-foot{display:flex;border-top:1px solid #E4E4E8}
 .editor-foot>div{flex:1;display:flex;align-items:center;gap:14px;padding:18px 22px;flex-wrap:wrap}

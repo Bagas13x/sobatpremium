@@ -39,7 +39,7 @@ export default async function Home() {
               <Split as="h1" className="h1" text={h.headline} />
               <Split as="div" className="sub-red" text={h.red} />
               <p className="tagline">{h.tagline}</p>
-              <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Cari layanan favoritmu <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Lihat cerita Sobat</Link></div>
+              <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Cari layanan favoritmu <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Lihat Testimoni Sobat</Link></div>
               <div className="hero-meta"><span className="tag-sticker">( {h.sticker} )</span><div className="barcode" aria-hidden>{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ width: [1, 2, 1, 3, 1, 2][i % 6] }} />)}</div><span className="mini">Bayar QRIS dari e-wallet apa pun, detail akun dikirim ke halaman pesananmu.</span></div>
             </div>
             <HeroCoin coin={h.coin} hero={hero && { id: hero.id, title: hero.title, price: hero.price, duration: hero.duration, media: hero.media }} />
