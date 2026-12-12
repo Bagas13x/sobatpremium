@@ -1,26 +1,27 @@
 'use client';
-// Lenis (smooth scroll) + GSAP ScrollTrigger (judul per kata, parallax) + Motion (kartu masuk & hover).
+// GSAP ScrollTrigger (judul per kata, parallax) + Motion (kartu masuk & hover).
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { animate, inView } from 'motion';
 
 export default function PageFX() {
   const path = usePathname(), sp = useSearchParams();
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ duration: 1.1, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-    window.__lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = t => lenis.raf(t * 1000); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
-    let last = 0; lenis.on('scroll', ({ scroll }) => { const tb = document.getElementById('topbar'); if (tb) tb.style.transform = scroll > last && scroll > 160 ? 'translateY(-110%)' : ''; last = scroll; });
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); window.__lenis = null; };
+    let last = window.scrollY;
+    const onScroll = () => {
+      const scroll = window.scrollY;
+      const tb = document.getElementById('topbar');
+      if (tb) tb.style.transform = scroll > last && scroll > 160 ? 'translateY(-110%)' : '';
+      last = scroll;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
   useEffect(() => {
-    window.__lenis?.scrollTo(0, { immediate: true }); window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stops = [], ctx = gsap.context(() => {});
     const run = () => {
