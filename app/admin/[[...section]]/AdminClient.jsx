@@ -34,28 +34,24 @@ function configs(d) {
 }
 
 export default function AdminClient({ section, meId }) {
-  const [d, setD] = useState(null); const router = useRouter(); const loading = useRef(false);
-  const reload = useCallback(async (silent = false) => {
+  const [d, setD] = useState(null), [loadError, setLoadError] = useState(''); const router = useRouter(); const loading = useRef(false);
+  const reload = useCallback(async () => {
     if (loading.current) return;
     loading.current = true;
-    try { setD(await api('/api/admin/site')); }
-    catch (e) { if (!silent) toast(e.message, 'err'); }
+    try { setD(await api('/api/admin/site')); setLoadError(''); }
+    catch (e) { setLoadError(e.message); toast(e.message, 'err'); }
     finally { loading.current = false; }
   }, []);
-  useEffect(() => {
-    reload();
-    const timer = setInterval(() => { if (document.visibilityState === 'visible') reload(true); }, 5000);
-    return () => clearInterval(timer);
-  }, [reload]);
+  useEffect(() => { reload(); }, [reload]);
   const sec = SIDE.some(s => s[0] === section) ? section : 'dashboard';
-  const head = (t, right) => <div className="adm-head"><h2>{t}</h2><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{right}</div></div>;
+  const head = (t, right) => <div className="adm-head"><h2>{t}</h2><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{right}<button type="button" className="btn btn-soft btn-sm" onClick={reload}>Muat ulang</button></div></div>;
   const done = () => { reload(); router.refresh(); };
   let body = <div className="skeleton" style={{ height: 420 }} />;
   if (d) {
     const C = configs(d)[sec];
     const Sec = { dashboard: Dashboard, user: Users, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
     body = C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
-  }
+  } else if (loadError) body = <div className="panel"><p>Data admin gagal dimuat: {loadError}</p><button type="button" className="btn btn-blue btn-sm" onClick={reload}>Coba lagi</button></div>;
   return <div className="wrap"><div className="admin">
     <aside className="side" data-lenis-prevent><h5>NAVIGASI ADMIN</h5>{SIDE.map(([k, t, s]) => <Link key={k} href={`/admin/${k}`} className={k === sec ? 'on' : ''}><b>{t}</b><small>{s}</small></Link>)}</aside>
     <section className="adm-main">{body}</section></div></div>;
