@@ -46,6 +46,10 @@ Bagian admin: dashboard, user, order, produk, informasi, logo, voucher, footer, 
 
 Tanpa langkah 2–3 aplikasi tetap berjalan memakai database lokal `data/db.json`.
 
+### Firestore cadangan
+
+Untuk menyiapkan failover, buat Firestore di project Firebase lain dan service account Admin untuk project tersebut. Isi `FIREBASE_SERVICE_ACCOUNT_FALLBACK` dengan JSON satu baris atau base64-nya di environment server (termasuk Vercel); jangan commit file kunci atau nilainya. Saat database utama dapat dibaca, aplikasi menyalin koleksi dan media ke cadangan lalu mencerminkan perubahan. Jika database utama kehabisan kuota setelah sinkronisasi selesai, aplikasi beralih ke cadangan dan tetap menggunakannya sampai marker failover di `_sp_system/failover` diubah setelah sinkronisasi balik dilakukan. Database cadangan yang masih kosong tidak dapat menggantikan database utama yang kuotanya sudah habis sebelum penyalinan awal berhasil.
+
 ## KiPay
 
 `.env.local` sudah berisi `KIPAY_API_KEY` dan `KIPAY_PAY_LINK`. Bila pembuatan QR otomatis ditolak/gagal, pembeli diberi tombol menuju link pembayaran KiPay beserta nominalnya, lalu admin memverifikasi lewat Admin › Order › _Tandai lunas manual_. Untuk uji tanpa KiPay: `KIPAY_MODE=demo`.
@@ -62,6 +66,7 @@ Tanpa langkah 2–3 aplikasi tetap berjalan memakai database lokal `data/db.json
 | `APP_URL`                    | URL HTTPS deployment untuk pemasangan webhook Telegram          |
 | `FONNTE_TOKEN`, `WA_TARGET`  | Laporan transaksi ke WhatsApp                                   |
 | `FIREBASE_SERVICE_ACCOUNT`   | JSON service account Firebase Admin (wajib untuk Firestore)     |
+| `FIREBASE_SERVICE_ACCOUNT_FALLBACK` | JSON service account untuk project Firestore cadangan (opsional) |
 | `NEXT_PUBLIC_FIREBASE_*`     | Konfigurasi web Firebase (publik, untuk Analytics)              |
 | `KIPAY_PAY_LINK`             | Link halaman pembayaran KiPay (cadangan)                        |
 | `DATA_STORE=local`           | Paksa database lokal walau service account ada                  |
