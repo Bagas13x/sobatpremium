@@ -1,6 +1,6 @@
 import './globals.css';
 import { Suspense } from 'react';
-import { db } from '@/lib/db';
+import { db, isDatabaseReadOnly } from '@/lib/db';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PageFX from '@/components/PageFX';
@@ -17,12 +17,13 @@ export const metadata = {
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children }) {
-  let d;
+  let d, readOnly = false;
   try { d = await db(); }
   catch (error) {
     console.error('[maintenance] Gagal memuat data aplikasi:', error);
     return <html lang="id"><body><MaintenanceScreen /></body></html>;
   }
+  readOnly = isDatabaseReadOnly();
   return (
     <html lang="id">
       <head>
@@ -32,6 +33,9 @@ export default async function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gochi+Hand&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
+        {readOnly && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
+          Lagi mode tampilan sementara karena database penuh. Katalog ini bukan data live dan stok ditutup; akun, pesanan, atau perubahan belum bisa disimpan dulu.
+        </div>}
         <Header menu={d.menu} label={d.settings.menuLabel} storeName={d.settings.storeName} />
         <main id="view">{children}</main>
         <Gate hideOn={['/admin', '/struk']}><Footer links={d.footerLinks} storeName={d.settings.storeName} /></Gate>
