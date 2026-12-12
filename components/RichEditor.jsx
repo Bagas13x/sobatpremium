@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { sanitize } from '@/lib/sanitize';
 const U = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>;
 const R = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 0 0 0 12h3" /></svg>;
-const RichEditor = forwardRef(function RichEditor({ initial = '', placeholder = 'Tulis di sini...', foot, plainOnly = false }, ref) {
+const RichEditor = forwardRef(function RichEditor({ initial = '', placeholder = 'Tulis di sini...', foot, plainOnly = false, onTextChange }, ref) {
   const ed = useRef(null); const [on, setOn] = useState({}); const [text, setText] = useState('');
   const escapeText = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const htmlToText = h => {
@@ -24,6 +24,7 @@ const RichEditor = forwardRef(function RichEditor({ initial = '', placeholder = 
       ? text.split(/\n{2,}/).map(p => `<p>${p.split('\n').map(escapeText).join('<br>')}</p>`).join('')
       : sanitize(ed.current.innerHTML),
     set: h => { if (plainOnly) setText(htmlToText(h)); else if (ed.current) ed.current.innerHTML = sanitize(h); },
+    setText: value => { if (plainOnly) setText(String(value || '')); },
     clear: () => { if (plainOnly) setText(''); else if (ed.current) ed.current.innerHTML = ''; }
   }));
   const sync = () => { const s = {}; ['bold', 'italic', 'underline', 'insertUnorderedList'].forEach(c => { try { s[c] = document.queryCommandState(c); } catch { } }); setOn(s); };
@@ -39,7 +40,7 @@ const RichEditor = forwardRef(function RichEditor({ initial = '', placeholder = 
         className="editable textarea-editor"
         placeholder={placeholder}
         value={text}
-        onChange={e => setText(e.target.value)}
+        onChange={e => { setText(e.target.value); onTextChange?.(e.target.value); }}
         onFocus={() => window.__lenis?.stop()}
         onBlur={() => window.__lenis?.start()}
         aria-label={placeholder}

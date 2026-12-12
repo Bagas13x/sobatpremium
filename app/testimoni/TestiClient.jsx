@@ -10,8 +10,42 @@ import { plain } from '@/lib/format';
 
 export default function TestiClient({ list, me, products }) {
   const router = useRouter(); const ed = useRef(null);
-  const [rateOn, setRateOn] = useState(false), [rating, setRating] = useState(5), [pid, setPid] = useState(''), [photos, setPhotos] = useState([]), [busy, setBusy] = useState(false);
+  const [rateOn, setRateOn] = useState(false), [rating, setRating] = useState(5), [pid, setPid] = useState(''), [photos, setPhotos] = useState([]), [story, setStory] = useState(''), [busy, setBusy] = useState(false);
+  const [loadedDraftKey, setLoadedDraftKey] = useState('');
+  const draftKey = me ? `sobat-premium:testimoni-draft:${me}` : '';
   const [sort, setSort] = useState('baru'), [fp, setFp] = useState('');
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      const saved = window.localStorage.getItem(draftKey);
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (!draft || typeof draft !== 'object' || Array.isArray(draft)) throw new Error('Format draft tidak valid.');
+        const text = typeof draft.text === 'string' ? draft.text.slice(0, 20000) : '';
+        setStory(text);
+        ed.current?.setText(text);
+        if (typeof draft.rateOn === 'boolean') setRateOn(draft.rateOn);
+        if (Number.isInteger(draft.rating) && draft.rating >= 1 && draft.rating <= 5) setRating(draft.rating);
+        if (typeof draft.pid === 'string' && products.some(p => p.id === draft.pid)) setPid(draft.pid);
+        if (Array.isArray(draft.photos)) setPhotos(draft.photos.filter(p => typeof p === 'string').slice(0, 4));
+      }
+    } catch (e) {
+      toast(`Draft lokal tidak dapat dimuat: ${e.message}`, 'err');
+    }
+    setLoadedDraftKey(draftKey);
+  }, [draftKey, products]);
+  useEffect(() => {
+    if (!draftKey || loadedDraftKey !== draftKey) return;
+    try {
+      if (!story && !rateOn && !pid && photos.length === 0) {
+        window.localStorage.removeItem(draftKey);
+        return;
+      }
+      window.localStorage.setItem(draftKey, JSON.stringify({ text: story, rateOn, rating, pid, photos }));
+    } catch (e) {
+      toast(`Draft lokal tidak dapat disimpan: ${e.message}`, 'err');
+    }
+  }, [draftKey, loadedDraftKey, story, rateOn, rating, pid, photos]);
   const shown = useMemo(() => {
     let l = list.filter(t => !fp || t.productId === fp); if (sort === 'foto') l = l.filter(t => t.photos.length);
     return [...l].sort(sort === 'suka' ? (a, b) => (b.likes - b.dislikes) - (a.likes - a.dislikes) : sort === 'rating' ? (a, b) => (b.rating || 0) - (a.rating || 0) : (a, b) => b.createdAt - a.createdAt);
@@ -28,14 +62,15 @@ export default function TestiClient({ list, me, products }) {
   const send = async () => {
     const html = ed.current.get(); if (plain(html).length < 8) return toast('Tulis setidaknya 8 karakter, ya.', 'err');
     setBusy(true);
-    try { await api('/api/testimonials', { method: 'POST', body: { html, rating: rateOn ? rating : 0, productId: pid, photos } }); toast('Makasih sudah berbagi cerita!', 'ok'); ed.current.clear(); setPhotos([]); setPid(''); setRateOn(false); router.refresh(); }
+    try { await api('/api/testimonials', { method: 'POST', body: { html, rating: rateOn ? rating : 0, productId: pid, photos } }); toast('Makasih sudah berbagi cerita!', 'ok'); ed.current.clear(); setStory(''); setPhotos([]); setPid(''); setRateOn(false); router.refresh(); }
     catch (e) { toast(e.message, 'err'); }
     setBusy(false);
   };
   return (
     <>
       {me ? <div className="panel" id="tulis" style={{ marginBottom: 30 }}><h3 className="h3" style={{ marginBottom: 14 }}>Ceritakan pengalamanmu</h3>
-        <RichEditor ref={ed} plainOnly placeholder="Gimana pengalaman belanjamu? Ceritakan di sini." foot={<div className="editor-foot">
+        <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>Draft tersimpan otomatis di perangkat ini.</p>
+        <RichEditor ref={ed} plainOnly onTextChange={setStory} placeholder="Gimana pengalaman belanjamu? Ceritakan di sini." foot={<div className="editor-foot">
           <div><b>Rating:</b> <button type="button" className="btn-outline-soft" onClick={() => setRateOn(!rateOn)}>{rateOn ? 'Matikan Rating' : 'Aktifkan Rating'}</button>
             {rateOn && <span className="rate-pick">{[1, 2, 3, 4, 5].map(i => <button type="button" key={i} className={i <= rating ? 'on' : ''} onClick={() => setRating(i)} aria-label={`${i} bintang`}><IStar /></button>)}</span>}</div>
           <div><b>Produk:</b> <button type="button" className="link-blue" onClick={pick}>{pid ? products.find(p => p.id === pid)?.title : '+ Pilih Produk'}</button></div></div>} />
