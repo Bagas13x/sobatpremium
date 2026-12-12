@@ -736,6 +736,15 @@ a.btn{text-decoration:none}
 .stock-n,.stok b{font-weight:800}
 .stok{font-weight:800!important}
 
+/* ---------- Maintenance fallback ---------- */
+.maintenance-screen{min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--cream)}
+.maintenance-card{width:min(100%,560px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:clamp(28px,6vw,52px);text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.maintenance-spinner{width:48px;height:48px;border:4px solid var(--blue-l);border-top-color:var(--blue);border-radius:50%;animation:maintenance-spin .85s linear infinite}
+.maintenance-title{font-family:var(--f-display);font-size:clamp(30px,7vw,46px);font-weight:700;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+.maintenance-card .btn{margin-top:8px}
+@keyframes maintenance-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.maintenance-spinner{animation:none}}
+
 /* Hero: koin flip (depan video, belakang logo) */
 .hero-visual-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
 .hero-visual{margin:0 auto}
