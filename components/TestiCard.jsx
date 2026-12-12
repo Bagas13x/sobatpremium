@@ -16,18 +16,20 @@ export default function TestiCard({ t, me, full = false }) {
     try { setS(await api(`/api/testimonials/${t.id}/react`, { method: 'POST', body: { type } })); } catch (e) { toast(e.message, 'err'); }
   };
   return (
-    <article className={'card tcard' + (full ? '' : ' reveal')}>
-      <div className="who"><img src="/media/logo.webp" alt="" /><div><b>{t.author}</b><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
-      {t.rating ? <Stars n={t.rating} /> : null}
-      <div className="rich" style={{ marginTop: 8 }} dangerouslySetInnerHTML={{ __html: t.html }} />
-      {t.photos.length > 0 && <div className={'t-photos' + (t.photos.length === 1 ? ' one' : '')}>{t.photos.map(p => <img key={p} src={p} alt="Foto testimoni" loading="lazy" onClick={() => setZoom(p)} />)}</div>}
-      <div className="react">
-        <button className={'rbtn' + (s.liked ? ' on' : '')} onClick={() => react('like')} aria-label="Suka"><IUp /><span>{s.likes}</span></button>
-        <button className={'rbtn dis' + (s.disliked ? ' on' : '')} onClick={() => react('dislike')} aria-label="Tidak suka"><IDown /><span>{s.dislikes}</span></button>
-        <span className="rbtn" style={{ color: '#7A8092', cursor: 'default' }} aria-label={`${t.views} tampilan`}><IEye /><span>{t.views}</span></span>
-        {!full && <Link className="rbtn" href={`/testimoni/${t.id}`}><IBubble /><span>{t.ncom} komentar</span></Link>}
-      </div>
-      {zoom && <div className="lightbox" onClick={() => setZoom(null)}><img src={zoom} alt="" /></div>}
-    </article>
+    <>
+      <article className={'card tcard' + (full ? '' : ' reveal')}>
+        <div className="who"><img src="/media/logo.webp" alt="" /><div><b>{t.author}</b><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
+        {t.rating ? <Stars n={t.rating} /> : null}
+        <div className="rich" style={{ marginTop: 8 }} dangerouslySetInnerHTML={{ __html: t.html }} />
+        {t.photos.length > 0 && <div className={'t-photos' + (t.photos.length === 1 ? ' one' : '')}>{t.photos.map(p => <img key={p} src={p} alt="Foto testimoni" loading="lazy" onClick={() => setZoom(p)} />)}</div>}
+        <div className="react">
+          <button className={'rbtn' + (s.liked ? ' on' : '')} onClick={() => react('like')} aria-label="Suka"><IUp /><span>{s.likes}</span></button>
+          <button className={'rbtn dis' + (s.disliked ? ' on' : '')} onClick={() => react('dislike')} aria-label="Tidak suka"><IDown /><span>{s.dislikes}</span></button>
+          <span className="rbtn" style={{ color: '#7A8092', cursor: 'default' }} aria-label={`${t.views} tampilan`}><IEye /><span>{t.views}</span></span>
+          {!full && <Link className="rbtn" href={`/testimoni/${t.id}`}><IBubble /><span>{t.ncom} komentar</span></Link>}
+        </div>
+      </article>
+      {zoom && <div className="lightbox" onClick={e => e.target === e.currentTarget && setZoom(null)}><img src={zoom} alt="Pratinjau foto testimoni" /></div>}
+    </>
   );
 }
