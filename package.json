@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test:firestore": "node --experimental-default-type=module --test tests/firestore-failover.test.mjs",
     "seed": "node scripts/reset-db.mjs",
     "reset-admin": "node scripts/reset-admin.mjs",
     "telegram:webhook": "node --env-file=.env.local scripts/setup-telegram.mjs"
