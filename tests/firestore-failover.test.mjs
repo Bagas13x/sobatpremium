@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { firestoreAdapter } from '../lib/store/firestore.js';
+import { FIRESTORE_MEDIA_CHUNK, MAX_IMAGE_UPLOAD_BYTES } from '../lib/media-config.js';
 
 class Snapshot {
   constructor(ref, data) {
@@ -84,6 +85,11 @@ class FakeStore {
     };
   }
 }
+
+test('compressed image target fits in one Firestore media chunk', () => {
+  const base64Bytes = Math.ceil(MAX_IMAGE_UPLOAD_BYTES / 3) * 4;
+  assert.ok(base64Bytes <= FIRESTORE_MEDIA_CHUNK);
+});
 
 test('healthy replica accepts writes while another store is quota-limited and later recovers', async () => {
   const primary = new FakeStore(), fallback = new FakeStore();
