@@ -6,12 +6,14 @@ import Footer from '@/components/Footer';
 import PageFX from '@/components/PageFX';
 import Gate from '@/components/Gate';
 import FirebaseAnalytics from '@/components/FirebaseAnalytics';
+import PWARegister from '@/components/PWARegister';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: { default: 'Sobat Premium — Aplikasi Premium Harga Pelajar', template: '%s · Sobat Premium' },
   description: 'Pilih aplikasi premium buat kuliah, kerja, atau hiburan. Bayar pakai QRIS, lalu pantau pesananmu dengan mudah.',
-  icons: { icon: '/media/logo.webp' }
+  icons: { icon: '/media/logo.webp' },
+  appleWebApp: { capable: true, title: 'Sobat', statusBarStyle: 'default' }
 };
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
@@ -40,6 +42,7 @@ export default async function RootLayout({ children }) {
         <main id="view">{children}</main>
         <Gate hideOn={['/admin', '/struk']}><Footer links={d.footerLinks} storeName={d.settings.storeName} /></Gate>
         <Suspense fallback={null}><PageFX /><FirebaseAnalytics /></Suspense>
+        <PWARegister />
       </body>
     </html>
   );

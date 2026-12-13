@@ -15,8 +15,24 @@ let navDepth = 0; // jumlah perpindahan halaman di dalam situs (untuk tombol Kem
 export default function Header({ menu = [], label = '', storeName = 'Sobat Premium' }) {
   const n = useCartCount(); const [me] = useMe();
   const [open, setOpen] = useState(false); const [openKid, setOpenKid] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(null), [appInstalled, setAppInstalled] = useState(false);
   const panel = useRef(null); const path = usePathname(); const router = useRouter();
+  const installToastShown = useRef(false), installedHandler = useRef(null);
   const home = path === '/';
+
+  installedHandler.current = () => {
+    setAppInstalled(true); setInstallPrompt(null);
+    if (!installToastShown.current) { installToastShown.current = true; toast('Yeay, Aplikasi kamu udah jadi :3', 'ok'); }
+  };
+
+  useEffect(() => {
+    setAppInstalled(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true);
+    const beforeInstall = event => { event.preventDefault(); setInstallPrompt(event); };
+    const installed = () => installedHandler.current?.();
+    window.addEventListener('beforeinstallprompt', beforeInstall);
+    window.addEventListener('appinstalled', installed);
+    return () => { window.removeEventListener('beforeinstallprompt', beforeInstall); window.removeEventListener('appinstalled', installed); };
+  }, []);
 
   useEffect(() => { navDepth++; setOpen(false); document.body.classList.toggle('is-home', home); }, [path, home]);
   useEffect(() => {
@@ -40,6 +56,21 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
   };
   const back = () => { if (navDepth > 1 && window.history.length > 1) router.back(); else router.push('/'); };
   const logout = async () => { close(); if (!await confirmBox('Keluar dari akun ini?', 'Keluar', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Kamu sudah keluar'); router.push('/'); router.refresh(); };
+  const installApp = async () => {
+    close();
+    if (appInstalled) return toast('Aplikasi sudah terpasang di perangkat ini.', 'ok');
+    if (!installPrompt) {
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      return toast(ios ? 'Di Safari, tekan Bagikan lalu pilih Tambahkan ke Layar Utama.' : 'Buka menu browser dan pilih Install app atau Tambahkan ke layar utama.', '');
+    }
+    try {
+      const prompt = installPrompt;
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === 'accepted') installedHandler.current?.();
+    } catch { toast('Browser belum bisa memasang aplikasi saat ini.', 'err'); }
+  };
   const active = l => { const p = (l || '/').split('?')[0]; return p === '/' ? path === '/' : path.startsWith(p); };
   const pills = [['/troli', `Troli (${n})`], ['/status', 'Status Pesanan'], ...(me ? [['/profil', 'Profil saya'], ...(me.role === 'admin' ? [['/admin', 'Dashboard Admin']] : [])] : [['/login', 'Masuk'], ['/daftar', 'Daftar']])];
   const burger = <button className="burger" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? 'Tutup menu' : 'Buka menu'} aria-expanded={open}><span className="lines"><i /><i /><i /></span><span className="hide-port">{open ? 'Tutup' : 'Menu'}</span></button>;
@@ -96,6 +127,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
             </div>
             <div className="mnav-subs">
               {pills.map(([h, l]) => <Link key={h} href={h} className="sub" onClick={() => setOpen(false)}>{l}</Link>)}
+              <button type="button" className="sub mnav-install" onClick={installApp}>{appInstalled ? 'Aplikasi terpasang' : 'Unduh Aplikasi'}</button>
               {me && <button type="button" className="sub" onClick={logout}>Keluar</button>}
             </div>
           </nav>

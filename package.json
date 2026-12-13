@@ -7,12 +7,16 @@
     "build": "next build",
     "start": "next start",
     "test:firestore": "node --experimental-default-type=module --test tests/firestore-failover.test.mjs",
+    "test:supabase": "node --conditions=react-server --experimental-default-type=module --test tests/supabase-store.test.mjs",
     "seed": "node scripts/reset-db.mjs",
-    "reset-admin": "node scripts/reset-admin.mjs",
+    "seed:supabase": "node --conditions=react-server --experimental-default-type=module --env-file=.env.local scripts/seed-supabase.mjs",
+    "reset-admin": "node --conditions=react-server --experimental-default-type=module scripts/reset-admin.mjs",
+    "migrate:supabase": "node --conditions=react-server --experimental-default-type=module --env-file=.env.local scripts/migrate-firestore-to-supabase.mjs",
     "telegram:webhook": "node --env-file=.env.local scripts/setup-telegram.mjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",
+    "@supabase/supabase-js": "^2.109.0",
     "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
     "gsap": "^3.12.5",
@@ -22,6 +26,7 @@
     "qrcode-generator": "^1.4.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "ws": "^8.23.2"
   }
 }

@@ -4,9 +4,11 @@ import { requireAdmin, hashPassword } from '@/lib/auth';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
 import { PROFILE_AVATARS } from '@/lib/profile-avatars';
+import { DEFAULT_BADGES } from '@/lib/badges';
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
   if (b.action === 'resetPassword' && id === a.id) return fail('Gunakan halaman profil untuk mengganti password akun admin sendiri.');
+  if (b.action === 'badge' && typeof b.enabled !== 'boolean') return fail('Pilihan badge tidak valid.');
   if (b.action === 'avatar' && b.src !== undefined) {
     const d = await db();
     const allowed = [...PROFILE_AVATARS, ...(d.avatarCatalog || [])];
@@ -20,6 +22,15 @@ export const PUT = handle(async (req, ctx) => {
     }
     if (b.action === 'resetPassword') { const np = crypto.randomBytes(5).toString('hex'); u.pass = hashPassword(np); u.sessionV = (u.sessionV || 0) + 1; logAct(d, a.id, `Reset password ${u.username}`); return { password: np, phone: u.phone, username: u.username }; }
     if (b.action === 'avatar') { u.avatar = b.src || PROFILE_AVATARS[0]; logAct(d, a.id, `Memperbarui foto profil ${u.username}`); return {}; }
+    if (b.action === 'badge') {
+      const badge = [...(d.badges || DEFAULT_BADGES)].find(item => item.id === b.badgeId && item.active !== false);
+      if (!badge) return { err: 'Badge tidak ditemukan atau sedang nonaktif' };
+      const overrides = new Set(Array.isArray(u.badgeOverrides) ? u.badgeOverrides : []);
+      if (b.enabled) overrides.add(b.badgeId); else overrides.delete(b.badgeId);
+      u.badgeOverrides = [...overrides];
+      logAct(d, a.id, `${b.enabled ? 'Memberi' : 'Mencabut'} badge ${badge.name} ${b.enabled ? 'kepada' : 'dari'} ${u.username}`);
+      return { badgeOverrides: u.badgeOverrides };
+    }
     return { err: 'Aksi tidak dikenal' };
   });
   return r.err ? fail(r.err) : ok(r);

@@ -36,7 +36,7 @@ export const DELETE = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col, id } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
   const result = await update(d => {
     if (col === 'products' && d.orders.some(order => !order.paidAt && order.autoDelivery?.[id]?.length)) return { error: 'Produk masih memiliki order belum dibayar dengan stok yang direservasi.' };
-    const n = d[col].length; d[col] = d[col].filter(x => x.id !== id); if (col === 'products') delete d.autoStocks?.[id]; if (col === 'vouchers') d.products.forEach(p => { if (p.voucherId === id) p.voucherId = ''; }); logAct(d, a.id, `Admin menghapus ${COLLECTIONS[col].label}`); return { deleted: d[col].length < n };
+    const n = d[col].length; d[col] = d[col].filter(x => x.id !== id); if (col === 'products') delete d.autoStocks?.[id]; if (col === 'vouchers') d.products.forEach(p => { if (p.voucherId === id) p.voucherId = ''; }); if (col === 'badges') { d.users.forEach(user => { user.badgeOverrides = (user.badgeOverrides || []).filter(badgeId => badgeId !== id); user.badgeShowcase = (user.badgeShowcase || []).filter(badgeId => badgeId !== id); }); d.badgeClaims = (d.badgeClaims || []).filter(claim => claim.badgeId !== id); } logAct(d, a.id, `Admin menghapus ${COLLECTIONS[col].label}`); return { deleted: d[col].length < n };
   });
   refreshInfoPages(col);
   return result.error ? fail(result.error) : result.deleted ? ok({}) : fail('Data tidak ditemukan', 404);

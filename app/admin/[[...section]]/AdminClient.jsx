@@ -9,8 +9,10 @@ import { api, toast, confirmBox, waLink } from '@/lib/client';
 import { rp, fmtDT, fmtD, STATUS, plain } from '@/lib/format';
 import { allProfileAvatars, PROFILE_AVATARS } from '@/lib/profile-avatars';
 import { availableStock } from '@/lib/auto-stock';
+import { getUserBadges } from '@/lib/badges';
+import { BadgeMark, BadgeMarks } from '@/components/BadgeUI';
 
-const SIDE = [['dashboard', 'Dashboard', 'Statistik & order'], ['user', 'User', 'Lihat data user & aktivitas'], ['order', 'Order', 'Status pesanan user'], ['produk', 'Produk', 'CRUD produk'], ['stok', 'Stok Otomatis', 'Kelola stok teks per produk'], ['informasi', 'Sobat News', 'Kelola kartu Sobat News'], ['logo', 'Logo Komoditas', 'Foto/logo marquee beranda'], ['voucher', 'Voucher', 'CRUD voucher diskon'], ['footer', 'Footer Link', 'CRUD link footer'], ['menu', 'Menu Navigasi', 'Menu hamburger & submenu'], ['testimoni', 'Testimoni', 'Moderasi, reaksi & komentar'], ['privasi', 'Kebijakan Privasi', 'Atur konten halaman privasi'], ['foto', 'Foto Profil', 'Kelola foto profil user'], ['homepage', 'Homepage', 'Koin hero & popup iklan'], ['pembayaran', 'Pembayaran', 'KiPay, WhatsApp & Telegram'], ['preview', 'Preview', 'Lihat hasil realtime']];
+const SIDE = [['dashboard', 'Dashboard', 'Statistik & order'], ['user', 'User', 'Lihat data user & aktivitas'], ['badge', 'Badge', 'Katalog & tugas customer'], ['order', 'Order', 'Status pesanan user'], ['produk', 'Produk', 'CRUD produk'], ['stok', 'Stok Otomatis', 'Kelola stok teks per produk'], ['informasi', 'Sobat News', 'Kelola kartu Sobat News'], ['logo', 'Logo Komoditas', 'Foto/logo marquee beranda'], ['voucher', 'Voucher', 'CRUD voucher diskon'], ['footer', 'Footer Link', 'CRUD link footer'], ['menu', 'Menu Navigasi', 'Menu hamburger & submenu'], ['testimoni', 'Testimoni', 'Moderasi, reaksi & komentar'], ['privasi', 'Kebijakan Privasi', 'Atur konten halaman privasi'], ['foto', 'Foto Profil', 'Kelola foto profil user'], ['homepage', 'Homepage', 'Koin hero & popup iklan'], ['pembayaran', 'Pembayaran', 'KiPay, WhatsApp & Telegram'], ['preview', 'Preview', 'Lihat hasil realtime']];
 const th = (m, t) => <div className="th"><Media m={m} title={t} /></div>;
 function configs(d) {
   return {
@@ -23,6 +25,9 @@ function configs(d) {
     logo: { col: 'logos', title: 'Logo Komoditas', add: 'Tambah Logo', note: 'Logo tampil sebagai stiker miring di marquee biru beranda (dua baris bergerak berlawanan arah).', def: () => ({ link: '/produk' }),
       fields: [{ k: 'name', l: 'Nama', t: 'text', req: 1 }, { k: 'link', l: 'Link saat diklik (/produk atau https://)', t: 'text' }, { k: 'media', l: 'Foto / logo (rasio 1:1)', t: 'media', accept: 'image/*', req: 1 }],
       cols: [['', x => th(x.media, x.name)], ['Nama', x => <b>{x.name}</b>], ['Link', x => <span className="muted">{x.link}</span>]] },
+    badge: { col: 'badges', title: 'Badge customer', add: 'Tambah badge', note: 'Atur nama, teks pill, foto badge, tugas, metrik, dan syarat. Tugas manual memerlukan bukti link dan persetujuan admin.', def: () => ({ label: 'BARU', metric: 'manual', threshold: 1, unit: 'tugas', icon: 'star', color: '#B4488A', active: true }),
+      fields: [{ k: 'name', l: 'Nama badge', t: 'text', req: 1, half: 1 }, { k: 'label', l: 'Teks pill (maks. 18 karakter)', t: 'text', req: 1, half: 1 }, { k: 'active', l: 'Badge aktif', t: 'check' }, { k: 'description', l: 'Deskripsi singkat', t: 'textarea', req: 1 }, { k: 'taskDescription', l: 'Tugas untuk customer', t: 'textarea', req: 1 }, { k: 'metric', l: 'Jenis syarat', t: 'select', opts: [['streak', 'Hari streak terbaik'], ['spend', 'Total belanja lunas'], ['comments', 'Jumlah komentar'], ['orders', 'Jumlah order lunas'], ['testimonials', 'Testimoni tampil'], ['manual', 'Tugas manual + bukti link']], half: 1 }, { k: 'threshold', l: 'Target angka', t: 'number', req: 1, min: 1, half: 1 }, { k: 'unit', l: 'Satuan progress', t: 'text', ph: 'komentar / order / hari', half: 1 }, { k: 'icon', l: 'Lambang', t: 'select', opts: [['flame', 'Api'], ['crown', 'Mahkota'], ['chat', 'Komentar'], ['medal', 'Medali'], ['star', 'Bintang']], half: 1 }, { k: 'color', l: 'Warna', t: 'select', opts: [['#D9452B', 'Merah'], ['#C58A13', 'Emas'], ['#3A55C4', 'Biru'], ['#16856B', 'Hijau'], ['#B4488A', 'Pink']], half: 1 }, { k: 'media', l: 'Foto badge (opsional)', t: 'media', accept: 'image/*' }],
+      cols: [['Badge', badge => <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><BadgeMark badge={{ ...badge, earned: true }} compact /><b>{badge.name}</b></div>], ['Tugas', badge => <span className="muted">{badge.taskDescription}</span>], ['Syarat', badge => `${badge.metric === 'spend' ? 'Rp' : ''}${badge.threshold} ${badge.unit || badge.metric}`], ['Status', badge => badge.active ? <span className="chip green">Aktif</span> : <span className="chip gray">Nonaktif</span>]] },
     voucher: { col: 'vouchers', title: 'Voucher', add: 'Tambah Voucher', note: 'Voucher aktif yang dicentang "tampil di beranda" muncul di bar promo biru halaman utama.', def: () => ({ type: 'percent', active: true, showHome: true, min: 0, quota: 0, productId: '' }),
       fields: [{ k: 'code', l: 'Kode', t: 'text', req: 1, half: 1 }, { k: 'type', l: 'Jenis', t: 'select', opts: [['percent', 'Persen (%)'], ['fixed', 'Nominal (Rp)']], half: 1 }, { k: 'value', l: 'Nilai diskon', t: 'number', req: 1, half: 1, min: 1 }, { k: 'min', l: 'Minimal belanja (Rp)', t: 'number', half: 1, min: 0 }, { k: 'quota', l: 'Kuota (0 = tanpa batas)', t: 'number', half: 1, min: 0 }, { k: 'expires', l: 'Berlaku sampai', t: 'date', half: 1 }, { k: 'productId', l: 'Berlaku untuk', t: 'select', opts: [['', 'Semua produk'], ...d.products.map(p => [p.id, p.title])] }, { k: 'active', l: 'Voucher aktif', t: 'check' }, { k: 'showHome', l: 'Tampilkan kode di bar promo beranda', t: 'check' }],
       cols: [['Kode', v => <><b>{v.code}</b>{v.ownerId && <><br /><span className="muted" style={{ fontSize: 12 }}>Hadiah streak · {d.users.find(u => u.id === v.ownerId)?.username || '-'}</span></>}</>], ['Diskon', v => v.type === 'percent' ? v.value + '%' : rp(v.value)], ['Min.', v => rp(v.min)], ['Terpakai', v => `${v.used || 0}/${v.quota || '∞'}`], ['Sampai', v => v.expires || '-'], ['Status', v => <>{v.active ? <span className="chip green">Aktif</span> : <span className="chip gray">Nonaktif</span>} {v.showHome && !v.ownerId && <span className="chip">Beranda</span>}</>]] },
@@ -51,8 +56,8 @@ export default function AdminClient({ section, meId }) {
   let body = <div className="skeleton" style={{ height: 420 }} />;
   if (d) {
     const C = configs(d)[sec];
-    const Sec = { dashboard: Dashboard, user: Users, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, stok: AutoStock, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
-    body = C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
+    const Sec = { dashboard: Dashboard, user: Users, badge: BadgeAdmin, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, stok: AutoStock, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
+    body = sec === 'badge' ? <BadgeAdmin key={sec} d={d} reload={done} head={head} /> : C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
   } else if (loadError) body = <div className="panel"><p>Data admin gagal dimuat: {loadError}</p><button type="button" className="btn btn-blue btn-sm" onClick={reload}>Coba lagi</button></div>;
   return <div className="wrap"><div className="admin">
     <aside className="side" data-lenis-prevent><h5>NAVIGASI ADMIN</h5>{SIDE.map(([k, t, s]) => <Link key={k} href={`/admin/${k}`} className={k === sec ? 'on' : ''}><b>{t}</b><small>{s}</small></Link>)}</aside>
@@ -75,19 +80,62 @@ function Dashboard({ d, head }) {
   </>;
 }
 function Users({ d, reload, head, meId }) {
-  const [q, setQ] = useState(''), [acts, setActs] = useState(null), [pw, setPw] = useState(null);
+  const [q, setQ] = useState(''), [acts, setActs] = useState(null), [pw, setPw] = useState(null), [badgeUser, setBadgeUser] = useState(null), [badgeBusy, setBadgeBusy] = useState('');
   const act = async (u, action) => {
     if (action === 'resetPassword' && !await confirmBox(`Buat password baru untuk ${u.username}?`, 'Reset', false)) return;
     try { const r = await api(`/api/admin/users/${u.id}`, { method: 'PUT', body: { action } }); if (r.password) setPw(r); toast('Berhasil', 'ok'); reload(); } catch (e) { toast(e.message, 'err'); }
   };
+  const setBadge = async (badge, enabled) => {
+    setBadgeBusy(badge.id);
+    try {
+      const result = await api(`/api/admin/users/${badgeUser.id}`, { method: 'PUT', body: { action: 'badge', badgeId: badge.id, enabled } });
+      setBadgeUser(user => ({ ...user, badgeOverrides: result.badgeOverrides }));
+      toast(enabled ? `${badge.name} diberikan` : `${badge.name} dicabut`, 'ok');
+      reload();
+    } catch (error) { toast(error.message, 'err'); }
+    finally { setBadgeBusy(''); }
+  };
   const del = async u => { if (!await confirmBox(`Hapus user ${u.username}? Pesanan tetap tersimpan.`, 'Hapus')) return; try { await api(`/api/admin/users/${u.id}`, { method: 'DELETE' }); reload(); } catch (e) { toast(e.message, 'err'); } };
   return <>{head('User', <input className="input pill" style={{ height: 44, width: 220 }} placeholder="Cari user..." value={q} onChange={e => setQ(e.target.value)} />)}
     <div className="tbl-wrap"><table className="tbl"><thead><tr><th /><th>User</th><th>HP</th><th>Role</th><th>Order</th><th>Streak</th><th>Bergabung</th><th /></tr></thead><tbody>
-      {d.users.filter(u => (u.username + u.email).toLowerCase().includes(q.toLowerCase())).map(u => <tr key={u.id}><td><img src={u.avatar || '/media/logo.webp'} alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: 'var(--teal)' }} /></td><td><b>{u.username}</b><br /><span className="muted">{u.email}</span></td><td>{u.phone || '-'}</td><td>{u.role === 'admin' ? <span className="chip pink">Admin</span> : <span className="chip">User</span>}</td><td>{d.orders.filter(o => o.userId === u.id).length}</td><td>{u.streak?.progress || 0}/{d.settings.rewardTarget} · {u.streak?.current || 0} hari</td><td>{fmtD(u.createdAt)}</td>
-        <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}><button className="btn btn-soft btn-xs" onClick={() => setActs(u)}>Aktivitas</button> <button className="btn btn-soft btn-xs" onClick={() => act(u, 'role')}>{u.role === 'admin' ? 'Jadikan user' : 'Jadikan admin'}</button> {u.id !== meId && <><button className="btn btn-soft btn-xs" onClick={() => act(u, 'resetPassword')}>Reset password</button> <button className="btn btn-danger btn-xs" onClick={() => del(u)}>Hapus</button></>}</td></tr>)}
+      {d.users.filter(u => (u.username + u.email).toLowerCase().includes(q.toLowerCase())).map(u => <tr key={u.id}><td><img src={u.avatar || '/media/logo.webp'} alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: 'var(--teal)' }} /></td><td><b>{u.username}</b><br /><BadgeMarks badges={getUserBadges(u, d)} compact /><br /><span className="muted">{u.email}</span></td><td>{u.phone || '-'}</td><td>{u.role === 'admin' ? <span className="chip pink">Admin</span> : <span className="chip">User</span>}</td><td>{d.orders.filter(o => o.userId === u.id).length}</td><td>{u.streak?.progress || 0}/{d.settings.rewardTarget} · {u.streak?.current || 0} hari</td><td>{fmtD(u.createdAt)}</td>
+        <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}><button className="btn btn-soft btn-xs" onClick={() => setBadgeUser(u)}>Badge</button> <button className="btn btn-soft btn-xs" onClick={() => setActs(u)}>Aktivitas</button> <button className="btn btn-soft btn-xs" onClick={() => act(u, 'role')}>{u.role === 'admin' ? 'Jadikan user' : 'Jadikan admin'}</button> {u.id !== meId && <><button className="btn btn-soft btn-xs" onClick={() => act(u, 'resetPassword')}>Reset password</button> <button className="btn btn-danger btn-xs" onClick={() => del(u)}>Hapus</button></>}</td></tr>)}
     </tbody></table></div>
+    {badgeUser && <Modal title={`Badge · ${badgeUser.username}`} onClose={() => !badgeBusy && setBadgeUser(null)}>
+      <p className="muted" style={{ marginBottom: 12, fontSize: 13 }}>Pencapaian otomatis terbuka dari aktivitas. Admin dapat memberi badge khusus tanpa mengubah progress.</p>
+      <div className="admin-badge-list">{getUserBadges(badgeUser, d).map(badge => <div className="admin-badge-item" key={badge.id}>
+        <BadgeMark badge={badge} />
+        <div className="admin-badge-info"><b>{badge.name}</b><span>{badge.description}</span><small>{badge.unit === 'rupiah' ? `Rp${badge.progress.toLocaleString('id-ID')} / Rp${badge.threshold.toLocaleString('id-ID')}` : `${badge.progress} / ${badge.threshold} ${badge.unit}`} · {badge.manuallyAwarded ? 'Diberikan admin' : badge.earned ? 'Terbuka otomatis' : 'Terkunci'}</small></div>
+        <button type="button" className={`btn btn-xs ${badge.manuallyAwarded ? 'btn-danger' : 'btn-soft'}`} disabled={badgeBusy === badge.id} onClick={() => setBadge(badge, !badge.manuallyAwarded)}>{badgeBusy === badge.id ? '...' : badge.manuallyAwarded ? 'Cabut' : 'Berikan'}</button>
+      </div>)}</div>
+    </Modal>}
     {acts && <Modal title={'Aktivitas ' + acts.username} onClose={() => setActs(null)}>{d.activity.filter(a => a.userId === acts.id).map(a => <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderBottom: '1px solid var(--line)', padding: '8px 0' }}><span>{a.text}</span><span className="muted" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{fmtDT(a.at)}</span></div>)}{!d.activity.some(a => a.userId === acts.id) && <p className="muted">Belum ada aktivitas</p>}</Modal>}
     {pw && <Modal title="Password baru" onClose={() => setPw(null)}><p>Kirim password ini ke {pw.username} lalu minta ia menggantinya di halaman profil.</p><div className="code-box" style={{ margin: '14px 0', fontSize: 20, textAlign: 'center' }}>{pw.password}</div>{pw.phone && <a className="btn btn-blue btn-block" target="_blank" rel="noopener" href={waLink(pw.phone, `Halo ${pw.username}, password baru akun Sobat Premium kamu: ${pw.password}`)}>Kirim via WhatsApp</a>}</Modal>}
+  </>;
+}
+function BadgeAdmin({ d, reload, head }) {
+  const [busy, setBusy] = useState('');
+  useEffect(() => { const timer = setInterval(reload, 12_000); return () => clearInterval(timer); }, [reload]);
+  const claims = [...(d.badgeClaims || [])].sort((a, b) => (a.status === 'pending' ? -1 : b.status === 'pending' ? 1 : 0) || b.createdAt - a.createdAt);
+  const review = async (claim, decision) => {
+    setBusy(claim.id);
+    try { await api('/api/admin/badge-claims', { method: 'PUT', body: { claimId: claim.id, decision } }); toast(decision === 'approved' ? 'Tugas disetujui; badge terbuka.' : 'Pengajuan tugas ditolak.', 'ok'); reload(); }
+    catch (error) { toast(error.message, 'err'); }
+    finally { setBusy(''); }
+  };
+  return <>
+    <CrudSection cfg={configs(d).badge} items={d.badges || []} reload={reload} head={head} />
+    <section className="panel badge-claims-panel">
+      <div className="badge-progress-heading"><div><h3 className="h3">Tugas customer</h3><p className="muted">Daftar diperbarui otomatis tiap 12 detik.</p></div><b className="badge-count">{claims.filter(claim => claim.status === 'pending').length} menunggu</b></div>
+      {claims.length ? <div className="badge-claim-list">{claims.map(claim => {
+        const badge = (d.badges || []).find(item => item.id === claim.badgeId), user = d.users.find(item => item.id === claim.userId);
+        return <article className="badge-claim-row" key={claim.id}>
+          <div className="badge-claim-details"><b>{user?.username || 'Akun dihapus'} · {badge?.name || 'Badge dihapus'}</b><span>{user?.email || '—'} · {fmtDT(claim.createdAt)}</span><a href={claim.proof} target="_blank" rel="noopener noreferrer" className="link-blue" style={{ overflowWrap: 'anywhere' }}>Buka bukti tugas ↗</a></div>
+          <span className={'chip ' + (claim.status === 'approved' ? 'green' : claim.status === 'rejected' ? 'gray' : 'yellow')}>{claim.status === 'approved' ? 'Disetujui' : claim.status === 'rejected' ? 'Ditolak' : 'Menunggu'}</span>
+          {claim.status === 'pending' && <div className="badge-claim-actions"><button type="button" className="btn btn-blue btn-xs" disabled={busy === claim.id} onClick={() => review(claim, 'approved')}>{busy === claim.id ? '...' : 'Setujui'}</button><button type="button" className="btn btn-soft btn-xs" disabled={busy === claim.id} onClick={() => review(claim, 'rejected')}>Tolak</button></div>}
+        </article>;
+      })}</div> : <p className="empty">Belum ada pengajuan tugas.</p>}
+    </section>
   </>;
 }
 function OrderCard({ o, d, reload, onDelete }) {
@@ -265,24 +313,24 @@ function Payment({ d, reload, head }) {
   const E = ({ k, l }) => <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span className={'env-dot' + (d.env[k] ? ' on' : '')} />{l}: <b>{d.env[k] ? 'terpasang' : 'belum diisi'}</b></div>;
   const hook = typeof window !== 'undefined' ? location.origin + '/api/webhook/kipay' : '/api/webhook/kipay';
   const F = (k, l, type = 'text') => <div className="field"><label>{l}</label><input className="input" type={type} value={s[k] ?? ''} onChange={set(k)} /></div>;
-  const projectStatus = p => !p.configured ? 'Belum dikonfigurasi' : p.status === 'kuota_terdeteksi' ? 'Ditolak: kuota penuh' : p.status === 'perlu_sinkronisasi' ? 'Menunggu sinkronisasi' : p.active ? 'Aktif' : 'Tersinkron';
+  const projectStatus = p => !p.configured ? 'Belum dikonfigurasi' : p.detail ? 'Perlu diperiksa' : p.status === 'belum_ada_data' ? 'Belum ada data' : p.status === 'kuota_terdeteksi' ? 'Ditolak: kuota penuh' : p.status === 'perlu_sinkronisasi' ? 'Menunggu sinkronisasi' : p.active ? 'Aktif' : 'Tersinkron';
   const projectState = p => !p.configured ? 'missing' : firebaseProcess === 'processing' ? 'processing' : p.status === 'kuota_terdeteksi' ? 'quota' : p.status === 'perlu_sinkronisasi' ? 'pending' : p.active ? 'active' : 'ready';
   const projectLabel = p => !p.configured ? projectStatus(p) : firebaseProcess === 'processing' ? 'Memproses...' : projectStatus(p);
   return <>{head('Pembayaran & Notifikasi')}
-    <div className="panel" style={{ margin: '0 0 16px' }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><h3 className="h3">Status Firebase</h3>
-      <button type="button" className="btn btn-sm firebase-process" data-state={firebaseProcess === 'processing' ? 'processing' : firebaseProcess === 'rejected' || firebaseProcess === 'blocked' || firebaseProcess === 'primary-quota' ? 'rejected' : 'idle'} onClick={processFirebase} disabled={firebaseProcess === 'processing'}><span className={firebaseProcess === 'processing' ? 'firebase-spinner' : ''} aria-hidden="true">{firebaseProcess === 'processing' ? '' : '↻'}</span>{firebaseProcess === 'processing' ? 'Memproses Firebase...' : 'Sinkronkan & aktifkan Firebase 1'}</button></div>
-      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Saat kuota Firebase 1 pulih, klik tombol untuk menyalin data terbaru ke replika dan mengaktifkan Firebase 1 kembali. Jika operasi ditolak karena kuota, sistem otomatis beralih ke replika tersinkron dan mencoba lagi setiap 5 menit.</p>
+    <div className="panel" style={{ margin: '0 0 16px' }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><h3 className="h3">{d.store === 'supabase' ? 'Status Supabase' : 'Status Firebase'}</h3>
+      {d.store !== 'supabase' && <button type="button" className="btn btn-sm firebase-process" data-state={firebaseProcess === 'processing' ? 'processing' : firebaseProcess === 'rejected' || firebaseProcess === 'blocked' || firebaseProcess === 'primary-quota' ? 'rejected' : 'idle'} onClick={processFirebase} disabled={firebaseProcess === 'processing'}><span className={firebaseProcess === 'processing' ? 'firebase-spinner' : ''} aria-hidden="true">{firebaseProcess === 'processing' ? '' : '↻'}</span>{firebaseProcess === 'processing' ? 'Memproses Firebase...' : 'Sinkronkan & aktifkan Firebase 1'}</button>}</div>
+      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>{d.store === 'supabase' ? 'Supabase menjadi database utama. Snapshot data transaksi disimpan secara atomik dan unggahan memakai bucket privat.' : 'Saat kuota Firebase 1 pulih, klik tombol untuk menyalin data terbaru ke replika dan mengaktifkan Firebase 1 kembali. Jika operasi ditolak karena kuota, sistem otomatis beralih ke replika tersinkron dan mencoba lagi setiap 5 menit.'}</p>
       <div className="grid-2">{firebaseProjects.map(p => <div key={p.role} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>{p.label}</b><span className="firebase-state" data-state={projectState(p)}><span className="firebase-state-icon" aria-hidden="true">{projectState(p) === 'active' ? '✓' : projectState(p) === 'quota' ? '!' : projectState(p) === 'processing' ? '↻' : '•'}</span>{projectLabel(p)}</span></div>
         <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Project ID: {p.projectId || '-'}</div>
-        <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{p.status === 'kuota_terdeteksi' ? 'Kuota: 100% (Firestore menolak operasi)' : 'Pemakaian kuota: tidak tersedia'} · Reset: tidak diketahui</div>
+        <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{d.store === 'supabase' ? p.detail || (p.status === 'aktif' ? 'Koneksi siap; snapshot aplikasi ditemukan.' : 'Koneksi tersedia; snapshot data belum ada.') : p.status === 'kuota_terdeteksi' ? 'Kuota: 100% (Firestore menolak operasi)' : 'Pemakaian kuota: tidak tersedia · Reset: tidak diketahui'}</div>
       </div>)}</div>
       {firebaseProcess !== 'idle' && <p className="firebase-process-result" data-state={firebaseProcess === 'synced' ? 'success' : firebaseProcess === 'processing' ? 'processing' : 'rejected'} role="status" aria-live="polite">{firebaseProcess === 'synced' ? 'Sinkronisasi selesai.' : firebaseProcess === 'processing' ? 'Memeriksa sumber utama dan menyinkronkan replika...' : 'Proses selesai dengan kendala. Periksa status proyek di atas.'}</p>}
-      <div className="notice" style={{ marginTop: 12 }}>Firebase Admin SDK tidak menyediakan pemakaian persentase atau waktu reset, jadi kondisi hampir penuh tidak dapat dipantau otomatis. Status kuota baru diketahui setelah Firestore menolak operasi. Untuk lokal, atur path file service account dan project ID di <b>.env.local</b>; jangan masukkan private key ke halaman admin atau file yang akan di-commit.</div>
+      <div className="notice" style={{ marginTop: 12 }}>{d.store === 'supabase' ? 'Data Firebase lama dipindahkan dengan perintah npm run migrate:supabase setelah skema Supabase dipasang. Kunci service-role hanya boleh disimpan di environment server.' : 'Firebase Admin SDK tidak menyediakan pemakaian persentase atau waktu reset, jadi kondisi hampir penuh tidak dapat dipantau otomatis. Status kuota baru diketahui setelah Firestore menolak operasi. Untuk lokal, atur path file service account dan project ID di .env.local; jangan masukkan private key ke halaman admin atau file yang akan di-commit.'}</div>
     </div>
     <div className="panel" style={{ margin: '0 0 16px' }}><h3 className="h3">Status integrasi server</h3>
-      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Kunci rahasia dikelola di environment server dan tidak bisa dibaca dari browser. Mode pembayaran: <b>{d.kipayMode === 'live' ? 'KiPay live' : 'KiPay belum dikonfigurasi'}</b> · Database: <b>{d.store === 'firestore' ? 'Firebase Firestore' : 'File lokal'}</b>.</p>
-      <div className="grid-2"><E k="firestore" l="Firebase Admin (FIREBASE_SERVICE_ACCOUNT)" /><E k="kipay" l="KIPAY_API_KEY" /><E k="webhook" l="KIPAY_WEBHOOK_SECRET" /><E k="telegram" l="Telegram (TG_BOT_TOKEN, TG_CHAT_ID)" /><E k="whatsapp" l="WhatsApp (FONNTE_TOKEN, WA_TARGET)" /><E k="session" l="SESSION_SECRET" /></div>
+      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Kunci rahasia dikelola di environment server dan tidak bisa dibaca dari browser. Mode pembayaran: <b>{d.kipayMode === 'live' ? 'KiPay live' : 'KiPay belum dikonfigurasi'}</b> · Database: <b>{d.store === 'supabase' ? 'Supabase' : d.store === 'firestore' ? 'Firebase Firestore' : 'File lokal'}</b>.</p>
+      <div className="grid-2"><E k="database" l={d.store === 'supabase' ? 'Supabase (SUPABASE_URL + service role)' : 'Firebase Admin (FIREBASE_SERVICE_ACCOUNT)'} /><E k="kipay" l="KIPAY_API_KEY" /><E k="webhook" l="KIPAY_WEBHOOK_SECRET" /><E k="telegram" l="Telegram (TG_BOT_TOKEN, TG_CHAT_ID)" /><E k="whatsapp" l="WhatsApp (FONNTE_TOKEN, WA_TARGET)" /><E k="session" l="SESSION_SECRET" /></div>
       {d.payLink && <div className="notice" style={{ marginTop: 14 }}>Link pembayaran cadangan: <a className="link-blue" href={d.payLink} target="_blank" rel="noopener" style={{ wordBreak: 'break-all' }}>{d.payLink}</a></div>}
       <div className="notice" style={{ marginTop: 14 }}>URL webhook untuk dashboard KiPay: <b style={{ wordBreak: 'break-all' }}>{hook}</b></div>
       <button className="btn btn-soft btn-sm" style={{ marginTop: 12 }} onClick={test}>Kirim notifikasi tes</button></div>

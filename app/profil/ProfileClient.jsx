@@ -53,7 +53,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '', avata
   const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
   return (
     <div className="narrow">
-      <div className="page-bar"><h1 style={{ fontFamily: 'var(--f-body)', fontWeight: 800, fontSize: 'clamp(34px,4vw,46px)' }}>Profil</h1><Link href="/" className="btn btn-blue">Ke beranda</Link></div>
+      <div className="page-bar"><h1 style={{ fontFamily: 'var(--f-body)', fontWeight: 800, fontSize: 'clamp(34px,4vw,46px)' }}>Profil</h1><div style={{ display: 'flex', gap: 8 }}><Link href="/profil/pencapaian" className="btn btn-soft">Pencapaian</Link><Link href="/" className="btn btn-blue">Ke beranda</Link></div></div>
       <div className="panel" style={{ boxShadow: 'var(--shadow)', border: 0 }}>
         <div className="prof-photo">
           <div className="profile-avatar-wrap"><div className="pic"><img src={avatar} alt="Foto profil pilihan" /></div><button type="button" className="avatar-edit" onClick={() => setAvatarPicker(true)} aria-label="Pilih foto profil" title="Pilih foto profil"><IEdit size={17} /></button></div>

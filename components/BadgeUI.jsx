@@ -1,0 +1,94 @@
+'use client';
+import { useEffect, useId, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api, toast } from '@/lib/client';
+
+const GLYPHS = {
+  flame: <path d="M12 2.8c1 3.2-.3 4.7-2 6.4-1.3 1.3-2.7 2.6-2.7 5.2a4.7 4.7 0 0 0 9.4 0c0-1.8-.8-3.1-2-4.4.1 2.1-.7 3-1.5 3.5.2-3.7-1.4-7.4-4.1-10.7-.1 2.4-.7 4.1-2.2 5.8C5.4 10.4 4 12.2 4 15a8 8 0 0 0 16 0c0-4.5-3-8.3-8-12.2Z" />,
+  crown: <><path d="m3.5 8 5.1 4 3.4-7 3.4 7 5.1-4-1.8 11H5.3L3.5 8Z" /><path d="M6 22h12" /></>,
+  chat: <><path d="M4 5.5h16v11H9l-5 3v-14Z" /><path d="M8 10h8M8 13.5h5" /></>,
+  medal: <><circle cx="12" cy="10" r="6.5" /><path d="m8 15-1 7 5-2.5 5 2.5-1-7M9.5 10l1.6 1.6 3.5-3.5" /></>,
+  star: <path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 2.5Z" />
+};
+
+const valueLabel = badge => badge.unit === 'rupiah'
+  ? `Rp${badge.progress.toLocaleString('id-ID')}`
+  : `${badge.progress} ${badge.unit}`;
+const targetLabel = badge => badge.unit === 'rupiah'
+  ? `Rp${badge.threshold.toLocaleString('id-ID')}`
+  : `${badge.threshold} ${badge.unit}`;
+
+export function BadgeMark({ badge, locked = false, compact = false }) {
+  const [open, setOpen] = useState(false);
+  const tooltipId = useId();
+  const earned = badge.earned && !locked;
+  return <span className="honor-badge-wrap" data-open={open} style={{ '--badge-color': badge.color }}>
+    <button type="button" className={`honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}`} aria-label={`${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`} aria-expanded={open} aria-describedby={open ? tooltipId : undefined} onClick={() => setOpen(value => !value)}>
+      {badge.media?.src ? <img className="honor-badge-photo" src={badge.media.src} alt="" /> : <svg viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" /><path className="badge-glyph" d="M14 4.5c5.25 0 9.5 4.25 9.5 9.5s-4.25 9.5-9.5 9.5S4.5 19.25 4.5 14 8.75 4.5 14 4.5Z" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>}
+      <span className="honor-badge-label">{badge.label || badge.name.slice(0, 14).toUpperCase()}</span>
+    </button>
+    <span className="honor-badge-tooltip" id={tooltipId} role="tooltip"><b>{badge.name}</b><span>{badge.description}</span>{badge.progress !== undefined && <small>{earned ? (badge.manuallyAwarded && badge.progress < badge.threshold ? 'Diberikan admin' : 'Terbuka') : `${valueLabel(badge)} / ${targetLabel(badge)}`}</small>}</span>
+  </span>;
+}
+
+export function BadgeMarks({ badges = [], compact = false }) {
+  const earned = badges.filter(badge => badge.earned && badge.selected !== false);
+  if (!earned.length) return null;
+  return <span className="honor-badge-row">{earned.map(badge => <BadgeMark key={badge.id} badge={badge} compact={compact} />)}</span>;
+}
+
+export function BadgeProgressPanel({ badges = [] }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { const timer = setInterval(() => router.refresh(), 20_000); return () => clearInterval(timer); }, [router]);
+  const unlocked = badges.filter(badge => badge.earned).length;
+  const selected = badges.filter(badge => badge.earned && badge.selected).length;
+  const toggleShowcase = async badge => {
+    if (!badge.earned || saving) return;
+    const current = badges.filter(item => item.earned && item.selected).map(item => item.id);
+    const next = current.includes(badge.id) ? current.filter(id => id !== badge.id) : [...current, badge.id];
+    if (next.length > 5) return toast('Maksimal 5 badge bisa ditampilkan.', 'err');
+    setSaving(true);
+    try { await api('/api/profile', { method: 'PUT', body: { badgeShowcase: next } }); toast('Badge profil diperbarui.', 'ok'); router.refresh(); }
+    catch (error) { toast(error.message, 'err'); }
+    finally { setSaving(false); }
+  };
+  return <section className="panel badge-progress-panel" aria-labelledby="badge-progress-title">
+    <div className="badge-progress-heading"><div><h2 className="h3" id="badge-progress-title">Pencapaian</h2><p className="muted">Pilih maksimal lima badge untuk ditampilkan di komentar.</p></div><b className="badge-count">{selected}/5 tampil · {unlocked}/{badges.length} terbuka</b></div>
+    <div className="badge-progress-grid">{badges.map(badge => {
+      const progress = Math.min(badge.progress, badge.threshold), percent = Math.min(100, Math.round(progress / badge.threshold * 100));
+      return <article className="badge-progress-item" key={badge.id} data-earned={badge.earned} style={{ '--badge-color': badge.color }}>
+        <BadgeMark badge={badge} />
+        <div className="badge-progress-copy"><div className="badge-progress-title"><b>{badge.name}</b><span>{badge.earned ? (badge.manuallyAwarded && badge.progress < badge.threshold ? 'Khusus' : 'Terbuka') : 'Terkunci'}</span></div>
+          <p>{badge.description}</p>
+          <div className="badge-meter" role="progressbar" aria-label={`Progress ${badge.name}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={badge.threshold}><span style={{ width: `${percent}%` }} /></div>
+          <small>{valueLabel(badge)} / {targetLabel(badge)}</small>
+          {badge.earned && <button type="button" className={`badge-showcase-toggle${badge.selected ? ' selected' : ''}`} disabled={saving} onClick={() => toggleShowcase(badge)}>{badge.selected ? 'Tampilkan di komentar ✓' : 'Tampilkan di komentar +'}</button>}
+          {badge.metric === 'manual' && !badge.earned && <BadgeTaskForm badge={badge} />}
+        </div>
+      </article>;
+    })}</div>
+  </section>;
+}
+
+function BadgeTaskForm({ badge }) {
+  const router = useRouter();
+  const [proof, setProof] = useState(''), [busy, setBusy] = useState(false);
+  const submit = async event => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await api('/api/badges/claims', { method: 'POST', body: { badgeId: badge.id, proof } });
+      setProof(''); toast('Tugas dikirim untuk diperiksa admin.', 'ok'); router.refresh();
+    } catch (error) { toast(error.message, 'err'); }
+    finally { setBusy(false); }
+  };
+  return <form className="badge-task-form" onSubmit={submit}>
+    <p>{badge.taskDescription}</p>
+    {badge.claimStatus === 'pending' ? <small>Pengajuanmu sedang diperiksa admin.</small> : <>
+      {badge.claimStatus === 'rejected' && <small>Pengajuan sebelumnya ditolak. Periksa tugas lalu kirim bukti baru.</small>}
+      <input className="input" type="url" inputMode="url" placeholder="https://tautan-postingan-publik" value={proof} onChange={event => setProof(event.target.value)} required />
+      <button className="btn btn-soft btn-xs" disabled={busy}>{busy ? 'Mengirim...' : 'Kirim bukti tugas'}</button>
+    </>}
+  </form>;
+}

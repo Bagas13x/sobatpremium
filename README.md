@@ -17,18 +17,18 @@ Lupa password admin: `npm run reset-admin` (atau `npm run reset-admin -- passwor
 
 ## Stack
 
-| Lapisan    | Teknologi                                                                                                                                             |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework  | Next.js 15 App Router (Server Components + Route Handlers)                                                                                            |
-| UI         | React 19, CSS global (tanpa framework), font Fredoka + Sora                                                                                           |
-| Animasi    | GSAP + ScrollTrigger (judul per kata, parallax), Lenis (smooth scroll), Motion (kartu masuk & hover)                                                  |
-| Auth       | Cookie httpOnly bertanda tangan HMAC, password scrypt, pembatasan percobaan login                                                                     |
-| Database   | **Firebase Firestore** lewat Firebase Admin SDK (otomatis memakai file JSON lokal bila `FIREBASE_SERVICE_ACCOUNT` kosong)                             |
-| Media      | Foto & video diubah ke base64, dipecah per 800 KB di `media/{nama}/chunks`, disajikan ulang sebagai biner dengan cache memori + cache browser 1 tahun |
-| Analytics  | Firebase Analytics (dimuat malas di browser)                                                                                                          |
-| Pembayaran | KiPay QRIS (create, status, cancel, simulate sandbox) + webhook HMAC-SHA256                                                                           |
-| Notifikasi | Telegram Bot API + Fonnte (WhatsApp)                                                                                                                  |
-| Upload     | Validasi tipe & magic bytes, foto dikecilkan di browser, disajikan lewat `/api/media/*`                                                               |
+| Lapisan    | Teknologi                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework  | Next.js 15 App Router (Server Components + Route Handlers)                                                                           |
+| UI         | React 19, CSS global (tanpa framework), font Fredoka + Sora                                                                          |
+| Animasi    | GSAP + ScrollTrigger (judul per kata, parallax), Lenis (smooth scroll), Motion (kartu masuk & hover)                                 |
+| Auth       | Cookie httpOnly bertanda tangan HMAC, password scrypt, pembatasan percobaan login                                                    |
+| Database   | **Supabase PostgreSQL** saat `DATA_STORE=supabase`; Firestore dan file JSON lokal tetap tersedia sebagai sumber/mode alternatif      |
+| Media      | Supabase Storage privat saat memakai Supabase; Firestore lama menyimpan media base64 per chunk, file dilayani melalui endpoint cache |
+| Analytics  | Firebase Analytics (dimuat malas di browser)                                                                                         |
+| Pembayaran | KiPay QRIS (create, status, cancel, simulate sandbox) + webhook HMAC-SHA256                                                          |
+| Notifikasi | Telegram Bot API + Fonnte (WhatsApp)                                                                                                 |
+| Upload     | Validasi tipe & magic bytes, foto dikompres ke WEBP di browser dan dibatasi 512 KB di server, disajikan lewat `/api/media/*`         |
 
 ## Halaman
 
@@ -58,6 +58,19 @@ Untuk menambah project ketiga, atur `FIREBASE_SERVICE_ACCOUNT_THIRD` dan `FIREBA
 
 Tampilan halaman memakai snapshot server yang diperbarui setiap 60 detik agar halaman tetap terbaca saat Firestore sementara bermasalah. Jika snapshot belum pernah tersedia, aplikasi menampilkan katalog default read-only dengan stok ditutup dan tanpa testimoni/pesanan; data ini bukan data live.
 
+## Migrasi utama ke Supabase
+
+Migrasi menyalin seluruh snapshot aplikasi (termasuk akun dan hash password) dan semua file pada koleksi media Firestore ke tabel PostgreSQL dan bucket Storage privat. Login aplikasi tetap memakai cookie/password Sobat Premium; Supabase Auth tidak digunakan.
+
+1. Buat project Supabase, buka **SQL Editor**, lalu jalankan seluruh isi `supabase/schema.sql`. Ini membuat tabel snapshot, fungsi transaksi, aturan akses server-only, dan bucket privat.
+2. Di mesin tepercaya yang punya akses ke Firebase lama, siapkan `.env.local` dengan `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan kredensial Firebase Admin yang saat ini aktif. Jangan gunakan key Supabase di variabel `NEXT_PUBLIC_*`, browser, atau Git.
+3. Jalankan `npm run migrate:supabase`. Migrator memeriksa semua chunk media dan ukuran file sebelum mengganti snapshot Supabase. Bila Supabase sudah berisi snapshot, proses berhenti; gunakan `npm run migrate:supabase -- --overwrite` hanya jika snapshot Firebase memang harus menggantikannya.
+4. Verifikasi dashboard admin dan upload media di Supabase, lalu set `DATA_STORE=supabase` bersama dua variabel Supabase di environment hosting dan deploy ulang. Pertahankan kredensial Firebase sampai verifikasi selesai.
+
+Saat kredensial Supabase tersedia dan `DATA_STORE` tidak ditentukan, Supabase otomatis dipilih sebagai database utama. Jika Supabase belum memiliki snapshot, aplikasi menampilkan data read-only dan tidak membuat seed otomatis. Untuk instalasi Supabase baru tanpa migrasi, izinkan seed awal secara eksplisit dengan `SUPABASE_ALLOW_EMPTY_SEED=1`.
+
+Setelah cutover, aplikasi menulis ke Supabase saja; Firebase tidak menjadi replika live otomatis. Simpan Firebase sebagai salinan sebelum cutover dan jangan mengaktifkan kembali Firebase tanpa migrasi balik atas perubahan baru. Service-role key memberi akses penuh dan hanya boleh berada di environment server.
+
 ## KiPay
 
 `.env.local` sudah berisi `KIPAY_API_KEY` dan `KIPAY_PAY_LINK`. Bila pembuatan QR otomatis ditolak/gagal, pembeli diberi tombol menuju link pembayaran KiPay beserta nominalnya, lalu admin memverifikasi lewat Admin › Order › _Tandai lunas manual_. Untuk uji tanpa KiPay: `KIPAY_MODE=demo`.
@@ -82,6 +95,10 @@ Tampilan halaman memakai snapshot server yang diperbarui setiap 60 detik agar ha
 | `FIREBASE_SERVICE_ACCOUNT_THIRD_FILE`    | Path JSON service account Firebase 3 untuk lokal                |
 | `FIREBASE_PROJECT_ID_THIRD`              | Project ID Firebase 3 bila tidak diambil dari JSON              |
 | `NEXT_PUBLIC_FIREBASE_*`                 | Konfigurasi web Firebase (publik, untuk Analytics)              |
+| `DATA_STORE=supabase`                    | Pilih Supabase sebagai database utama setelah migrasi           |
+| `SUPABASE_URL`                           | URL project Supabase                                            |
+| `SUPABASE_SERVICE_ROLE_KEY`              | Kunci server-only untuk PostgreSQL dan Storage privat           |
+| `SUPABASE_ALLOW_EMPTY_SEED=1`            | Izinkan seed awal hanya untuk instalasi Supabase baru           |
 | `KIPAY_PAY_LINK`                         | Link halaman pembayaran KiPay (cadangan)                        |
 | `DATA_STORE=local`                       | Paksa database lokal walau service account ada                  |
 | `DATA_DIR`                               | Lokasi database & unggahan lokal (default `./data`)             |

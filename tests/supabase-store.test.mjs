@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { supabaseAdapter, supabaseSelected } from '../lib/store/supabase.js';
+
+function fakeSupabase() {
+  let state = null;
+  return {
+    from() {
+      const query = {
+        select() { return this; },
+        eq() { return this; },
+        async maybeSingle() { return { data: state && structuredClone(state), error: null }; }
+      };
+      return query;
+    },
+    async rpc(name, args) {
+      if (name === 'sp_save_state') {
+        if (state) return { data: false, error: null };
+        state = { payload: structuredClone(args.p_payload), revision: 1, updated_at: new Date().toISOString() };
+        return { data: true, error: null };
+      }
+      if (name === 'sp_commit_state') {
+        if (!state || JSON.stringify(state.payload) !== JSON.stringify(args.p_before)) return { data: false, error: null };
+        state = { ...state, payload: structuredClone(args.p_after), revision: state.revision + 1 };
+        return { data: true, error: null };
+      }
+      if (name === 'sp_replace_state') {
+        state = { payload: structuredClone(args.p_payload), revision: (state?.revision || 0) + 1, updated_at: new Date().toISOString() };
+        return { data: null, error: null };
+      }
+      throw new Error(`Unknown RPC: ${name}`);
+    },
+    replaceExternally(payload) {
+      state = { payload: structuredClone(payload), revision: (state?.revision || 0) + 1, updated_at: new Date().toISOString() };
+    }
+  };
+}
+
+test('Supabase adapter initializes once and commits snapshots atomically', async () => {
+  const client = fakeSupabase(), adapter = supabaseAdapter(client);
+  const initial = { products: [{ id: 'p1', title: 'Old' }] };
+  assert.equal(await adapter.saveAll(initial), true);
+  assert.deepEqual(await adapter.load(), initial);
+
+  const updated = { products: [{ id: 'p1', title: 'New' }] };
+  assert.equal(await adapter.commit(initial, updated), 1);
+  assert.deepEqual(await adapter.load(), updated);
+  assert.equal(await adapter.saveAll(initial), false);
+});
+
+test('Supabase adapter rejects stale writes and polls remote revisions', async () => {
+  const client = fakeSupabase(), adapter = supabaseAdapter(client);
+  const initial = { users: [{ id: 'u1', role: 'user' }] };
+  await adapter.saveAll(initial);
+  await adapter.load();
+  client.replaceExternally({ users: [{ id: 'u1', role: 'admin' }] });
+
+  assert.deepEqual(await adapter.poll(), { users: [{ id: 'u1', role: 'admin' }] });
+  await assert.rejects(adapter.commit(initial, { users: [] }), /berubah di proses lain/i);
+});
+
+test('configured Supabase is primary by default but explicit stores override it', () => {
+  const previous = {
+    store: process.env.DATA_STORE,
+    url: process.env.SUPABASE_URL,
+    key: process.env.SUPABASE_SERVICE_ROLE_KEY
+  };
+  try {
+    delete process.env.DATA_STORE;
+    process.env.SUPABASE_URL = 'https://project.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
+    assert.equal(supabaseSelected(), true);
+    process.env.DATA_STORE = 'firestore';
+    assert.equal(supabaseSelected(), false);
+    process.env.DATA_STORE = 'local';
+    assert.equal(supabaseSelected(), false);
+  } finally {
+    for (const [key, value] of Object.entries({ DATA_STORE: previous.store, SUPABASE_URL: previous.url, SUPABASE_SERVICE_ROLE_KEY: previous.key })) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
