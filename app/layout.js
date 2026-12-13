@@ -1,12 +1,11 @@
 import './globals.css';
 import { Suspense } from 'react';
-import { db, isDatabaseReadOnly } from '@/lib/db';
+import { db, isDatabaseReadOnly, offlineData } from '@/lib/db';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PageFX from '@/components/PageFX';
 import Gate from '@/components/Gate';
 import FirebaseAnalytics from '@/components/FirebaseAnalytics';
-import MaintenanceScreen from '@/components/MaintenanceScreen';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -20,10 +19,11 @@ export default async function RootLayout({ children }) {
   let d, readOnly = false;
   try { d = await db(); }
   catch (error) {
-    console.error('[maintenance] Gagal memuat data aplikasi:', error);
-    return <html lang="id"><body><MaintenanceScreen /></body></html>;
+    console.error('[layout] Gagal memuat data live; situs memakai katalog read-only.', error);
+    d = offlineData();
+    readOnly = true;
   }
-  readOnly = isDatabaseReadOnly();
+  readOnly ||= isDatabaseReadOnly();
   return (
     <html lang="id">
       <head>
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         {readOnly && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
-          Website lagi Perbaikan, Buat kamu yang mau order bisa lewat WhatsApp / Saluran (Scroll Paling bawah). Thanks You :3
+          Katalog sementara ditampilkan. Pemesanan dan perubahan data tersedia kembali setelah koneksi database pulih.
         </div>}
         <Header menu={d.menu} label={d.settings.menuLabel} storeName={d.settings.storeName} />
         <main id="view">{children}</main>
