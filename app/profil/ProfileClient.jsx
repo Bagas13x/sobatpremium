@@ -13,7 +13,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
   const save = async e => { e.preventDefault(); if (returnTo && !f.phone.trim()) return toast('Isi nomor WhatsApp untuk melanjutkan.', 'err'); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profilmu berhasil diperbarui', 'ok'); if (returnTo) { router.replace(returnTo); router.refresh(); } else router.refresh(); } catch (er) { toast(er.message, 'err'); } };
   const changePw = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: pw }); setPw({ oldPassword: '', newPassword: '' }); toast('Password berhasil diganti', 'ok'); } catch (er) { toast(er.message, 'err'); } };
-  const saveAvatar = async () => { setAvatarBusy(true); try { await api('/api/profile', { method: 'PUT', body: { avatar } }); await refreshMe(); router.refresh(); toast('Foto profil berhasil diperbarui', 'ok'); } catch (er) { toast(er.message, 'err'); } setAvatarBusy(false); };
+  const saveAvatar = async () => { setAvatarBusy(true); try { await api('/api/profile', { method: 'PUT', body: { avatar } }); await refreshMe(); router.refresh(); toast('Cakepp, sudah aku ubah', 'ok'); } catch (er) { toast(er.message, 'err'); } setAvatarBusy(false); };
   const logout = async () => { if (!await confirmBox('Yakin mau keluar dari akun?', 'Keluar', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Sampai jumpa lagi'); router.push('/'); router.refresh(); };
   const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
   return (
