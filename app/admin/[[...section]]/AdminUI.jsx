@@ -14,7 +14,7 @@ export function MediaField({ value, onChange, accept = 'image/*,video/*', label 
   const [busy, setBusy] = useState(false);
   const pick = async e => { const f = e.target.files[0]; if (!f) return; setBusy(true); try { onChange(await uploadFile(f)); } catch (er) { toast(er.message, 'err'); } setBusy(false); e.target.value = ''; };
   return <div className="field" style={{ gridColumn: '1/-1' }}><span className="lbl">{label}</span>
-    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>JPG, PNG, WEBP (maks 6 MB) · MP4/WEBM (maks 25 MB). Video diputar loop tanpa suara.</span></span><input type="file" className="sr" accept={accept} onChange={pick} /></label>
+    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>JPG, PNG, WEBP, GIF, MP4, atau WEBM (maks 1 MB). Foto dikompres otomatis; video tidak.</span></span><input type="file" className="sr" accept={accept} onChange={pick} /></label>
     {value?.src && <button type="button" className="btn btn-soft btn-xs" style={{ alignSelf: 'flex-start' }} onClick={() => onChange(null)}>Hapus media</button>}</div>;
 }
 function Field({ f, v, set }) {

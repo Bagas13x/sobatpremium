@@ -12,7 +12,7 @@ export const POST = handle(async req => {
   const ext = TYPES[f.type]; if (!ext) return fail('Format harus JPG, PNG, WEBP, GIF, MP4, atau WEBM');
   const isVid = f.type.startsWith('video');
   if (isVid && u.role !== 'admin') return fail('Hanya admin yang bisa mengunggah video', 403);
-  const max = (isVid ? 25 : 6) * 1048576; if (f.size > max) return fail(`Ukuran maksimal ${max / 1048576} MB`);
+  const max = 1048576; if (f.size > max) return fail('Ukuran maksimal foto dan video adalah 1 MB');
   const buf = Buffer.from(await f.arrayBuffer());
   // cek tanda tangan file (magic bytes) supaya tidak bisa menyamar
   const sig = buf.subarray(0, 12).toString('hex');
