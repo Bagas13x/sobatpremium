@@ -13,6 +13,12 @@ export function Modal({ title, wide, className = '', onClose, children }) {
 export function MediaField({ value, onChange, accept = 'image/*,video/*', label }) {
   const [busy, setBusy] = useState(false);
   const photos = value?.type === 'image' ? (Array.isArray(value.photos) && value.photos.length ? value.photos : [value.src].filter(Boolean)) : [];
+  const setLink = src => {
+    const url = src.trim();
+    if (!url) return onChange(null);
+    const type = /\.(mp4|webm)(?:[?#].*)?$/i.test(url) ? 'video' : 'image';
+    onChange({ type, src: url, ...(type === 'image' ? { photos: [url] } : {}) });
+  };
   const pick = async e => {
     const files = [...(e.target.files || [])]; e.target.value = '';
     if (!files.length) return;
@@ -41,6 +47,8 @@ export function MediaField({ value, onChange, accept = 'image/*,video/*', label 
   };
   return <div className="field" style={{ gridColumn: '1/-1' }}><span className="lbl">{label}</span>
     <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>Pilih maks. 2 foto atau 1 video. Foto dikompres hingga 512 KB; video senyap dikompres jika browser mendukung, video bersuara tetap asli. Batas 1 MB per file.</span></span><input type="file" className="sr" accept={accept} multiple onChange={pick} /></label>
+    <span className="muted" style={{ fontSize: 13, marginTop: 8 }}>Atau pakai link langsung foto/video</span>
+    <input className="input" type="text" inputMode="url" autoComplete="url" aria-label={`Link media ${label || ''}`} placeholder="https://... atau /path-media" value={value?.src || ''} onChange={e => setLink(e.target.value)} onBlur={e => { const url = e.target.value.trim(); if (url && !/^(https?:\/\/|\/)/i.test(url)) { onChange(null); toast('Link media harus diawali https:// atau /', 'err'); } }} />
     {value?.src && <button type="button" className="btn btn-soft btn-xs" style={{ alignSelf: 'flex-start' }} onClick={() => onChange(null)}>Hapus media</button>}</div>;
 }
 function Field({ f, v, set }) {

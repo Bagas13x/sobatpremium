@@ -56,7 +56,7 @@ export default function TestiClient({ list, me, products }) {
   };
   const addPhotos = async files => {
     setBusy(true);
-    try { for (const f of [...files].slice(0, 2 - photos.length)) { const r = await uploadFile(f, 1200); if (r?.type === 'image') setPhotos(p => [...p, r.src]); } } catch (e) { toast(e.message, 'err'); }
+    try { for (const f of [...files].slice(0, 2 - photos.length)) { const r = await uploadFile(f, 640, 100 * 1024); if (r?.type === 'image') setPhotos(p => [...p, r.src]); } } catch (e) { toast(e.message, 'err'); }
     setBusy(false);
   };
   const send = async () => {
@@ -76,7 +76,7 @@ export default function TestiClient({ list, me, products }) {
           <div><b>Produk:</b> <button type="button" className="link-blue" onClick={pick}>{pid ? products.find(p => p.id === pid)?.title : '+ Pilih Produk'}</button></div></div>} />
         <div className="upl-row">{photos.map((p, i) => <div className="th" key={p}><img src={p} alt="" /><button type="button" onClick={() => setPhotos(photos.filter((_, k) => k !== i))} aria-label="Hapus foto"><IX size={12} /></button></div>)}
           {photos.length < 2 && <label className="upl-add">{busy ? '...' : '+ Foto'}<input type="file" accept="image/*" multiple className="sr" onChange={e => addPhotos(e.target.files)} /></label>}</div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}><span className="muted" style={{ fontSize: 13 }}>Bisa unggah sampai 2 foto. Foto dikompres otomatis.</span><button className="btn btn-blue" disabled={busy} onClick={send}>Kirim cerita</button></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}><span className="muted" style={{ fontSize: 13 }}>Maks. 2 foto, dikompres hingga 640 px dan 100 KB per foto.</span><button className="btn btn-blue" disabled={busy} onClick={send}>Kirim cerita</button></div>
       </div> : <div className="panel" style={{ marginBottom: 30, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div><h3 className="h3">Punya cerita soal belanja di sini?</h3><p className="muted">Masuk dulu untuk berbagi cerita, memberi suka, dan berkomentar.</p></div><Link href="/login?next=/testimoni" className="btn btn-blue">Masuk untuk bercerita</Link></div>}
       <div className="t-filter"><div className="tabs">{[['baru', 'Terbaru'], ['suka', 'Paling disukai'], ['foto', 'Dengan foto'], ['rating', 'Rating tertinggi']].map(([k, l]) => <button key={k} className={'tab' + (k === sort ? ' on' : '')} onClick={() => setSort(k)}>{l}</button>)}</div>
         <select className="select" style={{ width: 'auto', borderRadius: 999, height: 42, marginLeft: 'auto' }} value={fp} onChange={e => setFp(e.target.value)} aria-label="Filter produk"><option value="">Semua produk</option>{products.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></div>

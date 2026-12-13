@@ -236,16 +236,9 @@ function Homepage({ d, reload, head }) {
 }
 function Payment({ d, reload, head }) {
   const [s, setS] = useState(() => ({ ...d.settings })); const router = useRouter();
-  const [access, setAccess] = useState(false), [password, setPassword] = useState(''), [checking, setChecking] = useState(false);
   const [firebaseProjects, setFirebaseProjects] = useState(() => d.firestoreProjects || []), [firebaseProcess, setFirebaseProcess] = useState('idle');
   useEffect(() => { setFirebaseProjects(d.firestoreProjects || []); }, [d.firestoreProjects]);
   const set = k => e => setS(x => ({ ...x, [k]: e.target.type === 'number' ? +e.target.value : e.target.value }));
-  const unlock = async e => {
-    e.preventDefault(); setChecking(true);
-    try { await api('/api/admin/payment-access', { method: 'POST', body: { password } }); setAccess(true); setPassword(''); }
-    catch (error) { toast(error.message, 'err'); }
-    finally { setChecking(false); }
-  };
   const save = async e => { e.preventDefault(); try { await api('/api/admin/site', { method: 'PUT', body: { settings: s } }); toast('Pengaturan disimpan', 'ok'); reload(); } catch (er) { toast(er.message, 'err'); } };
   const test = async () => { try { const r = await api('/api/admin/notify-test', { method: 'POST' }); toast('Hasil: ' + JSON.stringify(r.result), 'ok'); reload(); } catch (e) { toast(e.message, 'err'); } };
   const reset = async () => { if (!await confirmBox('Semua data akan dihapus dan diganti data awal. Lanjutkan?', 'Reset')) return; await api('/api/admin/reset', { method: 'POST' }); toast('Data direset. Masuk lagi dengan akun admin awal.'); router.push('/login'); router.refresh(); };
@@ -275,23 +268,17 @@ function Payment({ d, reload, head }) {
   const projectStatus = p => !p.configured ? 'Belum dikonfigurasi' : p.status === 'kuota_terdeteksi' ? 'Ditolak: kuota penuh' : p.status === 'perlu_sinkronisasi' ? 'Menunggu sinkronisasi' : p.active ? 'Aktif' : 'Tersinkron';
   const projectState = p => !p.configured ? 'missing' : firebaseProcess === 'processing' ? 'processing' : p.status === 'kuota_terdeteksi' ? 'quota' : p.status === 'perlu_sinkronisasi' ? 'pending' : p.active ? 'active' : 'ready';
   const projectLabel = p => !p.configured ? projectStatus(p) : firebaseProcess === 'processing' ? 'Memproses...' : projectStatus(p);
-  if (!access) return <>{head('Pembayaran & Notifikasi')}<form onSubmit={unlock} className="panel form-stack" style={{ maxWidth: 480 }}>
-    <h3 className="h3">Verifikasi password admin</h3>
-    <p className="muted" style={{ fontSize: 14, margin: 0 }}>Masukkan password admin untuk membuka pengaturan pembayaran.</p>
-    <div className="field"><label htmlFor="payment-section-password">Password</label><input className="input" id="payment-section-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></div>
-    <button className="btn btn-blue" disabled={checking || !password}>{checking ? 'Memeriksa...' : 'Buka pembayaran'}</button>
-  </form></>;
   return <>{head('Pembayaran & Notifikasi')}
     <div className="panel" style={{ margin: '0 0 16px' }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><h3 className="h3">Status Firebase</h3>
-      <button type="button" className="btn btn-sm firebase-process" data-state={firebaseProcess === 'processing' ? 'processing' : firebaseProcess === 'rejected' || firebaseProcess === 'blocked' || firebaseProcess === 'primary-quota' ? 'rejected' : 'idle'} onClick={processFirebase} disabled={firebaseProcess === 'processing'}><span className={firebaseProcess === 'processing' ? 'firebase-spinner' : ''} aria-hidden="true">{firebaseProcess === 'processing' ? '' : '↻'}</span>{firebaseProcess === 'processing' ? 'Memproses Firebase...' : 'Proses Firebase'}</button></div>
-      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Data dan media direplikasi ke semua proyek yang tersedia. Proyek yang mencapai kuota dilewati sementara dan diuji ulang otomatis setiap 5 menit untuk disinkronkan kembali saat pulih.</p>
+      <button type="button" className="btn btn-sm firebase-process" data-state={firebaseProcess === 'processing' ? 'processing' : firebaseProcess === 'rejected' || firebaseProcess === 'blocked' || firebaseProcess === 'primary-quota' ? 'rejected' : 'idle'} onClick={processFirebase} disabled={firebaseProcess === 'processing'}><span className={firebaseProcess === 'processing' ? 'firebase-spinner' : ''} aria-hidden="true">{firebaseProcess === 'processing' ? '' : '↻'}</span>{firebaseProcess === 'processing' ? 'Memproses Firebase...' : 'Sinkronkan & aktifkan Firebase 1'}</button></div>
+      <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Saat kuota Firebase 1 pulih, klik tombol untuk menyalin data terbaru ke replika dan mengaktifkan Firebase 1 kembali. Jika operasi ditolak karena kuota, sistem otomatis beralih ke replika tersinkron dan mencoba lagi setiap 5 menit.</p>
       <div className="grid-2">{firebaseProjects.map(p => <div key={p.role} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>{p.label}</b><span className="firebase-state" data-state={projectState(p)}><span className="firebase-state-icon" aria-hidden="true">{projectState(p) === 'active' ? '✓' : projectState(p) === 'quota' ? '!' : projectState(p) === 'processing' ? '↻' : '•'}</span>{projectLabel(p)}</span></div>
         <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Project ID: {p.projectId || '-'}</div>
         <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{p.status === 'kuota_terdeteksi' ? 'Kuota: 100% (Firestore menolak operasi)' : 'Pemakaian kuota: tidak tersedia'} · Reset: tidak diketahui</div>
       </div>)}</div>
       {firebaseProcess !== 'idle' && <p className="firebase-process-result" data-state={firebaseProcess === 'synced' ? 'success' : firebaseProcess === 'processing' ? 'processing' : 'rejected'} role="status" aria-live="polite">{firebaseProcess === 'synced' ? 'Sinkronisasi selesai.' : firebaseProcess === 'processing' ? 'Memeriksa sumber utama dan menyinkronkan replika...' : 'Proses selesai dengan kendala. Periksa status proyek di atas.'}</p>}
-      <div className="notice" style={{ marginTop: 12 }}>Firebase Admin SDK tidak menyediakan pemakaian persentase atau waktu reset. Persentase 100% hanya ditampilkan setelah Firestore menolak operasi karena kuota. Untuk lokal, atur path file service account dan project ID di <b>.env.local</b>; jangan masukkan private key ke halaman admin atau file yang akan di-commit.</div>
+      <div className="notice" style={{ marginTop: 12 }}>Firebase Admin SDK tidak menyediakan pemakaian persentase atau waktu reset, jadi kondisi hampir penuh tidak dapat dipantau otomatis. Status kuota baru diketahui setelah Firestore menolak operasi. Untuk lokal, atur path file service account dan project ID di <b>.env.local</b>; jangan masukkan private key ke halaman admin atau file yang akan di-commit.</div>
     </div>
     <div className="panel" style={{ margin: '0 0 16px' }}><h3 className="h3">Status integrasi server</h3>
       <p className="muted" style={{ fontSize: 14, margin: '6px 0 12px' }}>Kunci rahasia dikelola di environment server dan tidak bisa dibaca dari browser. Mode pembayaran: <b>{d.kipayMode === 'live' ? 'KiPay live' : 'KiPay belum dikonfigurasi'}</b> · Database: <b>{d.store === 'firestore' ? 'Firebase Firestore' : 'File lokal'}</b>.</p>
