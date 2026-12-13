@@ -138,7 +138,7 @@ function Testi({ d, reload, head }) {
 function Privacy({ d, head }) {
   const ed = useRef(null);
   const save = async () => { try { await api('/api/admin/site', { method: 'PUT', body: { privacy: ed.current.get() } }); toast('Kebijakan privasi disimpan', 'ok'); } catch (e) { toast(e.message, 'err'); } };
-  return <>{head('Kebijakan Privasi', <Link className="btn btn-soft btn-sm" href="/privasi" target="_blank">Lihat halaman</Link>)}<RichEditor ref={ed} initial={d.privacy} /><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button className="btn btn-blue" onClick={save}>Simpan konten</button></div></>;
+  return <>{head('Kebijakan Privasi', <Link className="btn btn-soft btn-sm" href="/privasi" target="_blank">Lihat halaman</Link>)}<RichEditor ref={ed} initial={d.privacy} allowImages /><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button className="btn btn-blue" onClick={save}>Simpan konten</button></div></>;
 }
 function Photos({ d, head, reload }) {
   const [busy, setBusy] = useState('');

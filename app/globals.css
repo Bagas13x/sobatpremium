@@ -294,6 +294,8 @@ main{min-height:70vh}
 .rich blockquote{border-left:4px solid var(--pink);background:var(--pink-l);padding:10px 14px;border-radius:0 14px 14px 0;margin:.6em 0;font-style:italic}
 .rich ul,.rich ol{padding-left:1.3em;margin:.4em 0}
 .rich .t-sm{font-size:.82em}.rich .t-lg{font-size:1.3em;font-weight:600}
+.rich img.policy-photo{display:block;max-width:100%;height:auto;margin:14px 0}
+.rich img.policy-photo.r0{border-radius:0}.rich img.policy-photo.r8{border-radius:8px}.rich img.policy-photo.r16{border-radius:16px}.rich img.policy-photo.r24{border-radius:24px}.rich img.policy-photo.r50{border-radius:50%}
 
 /* ---------- Rich editor (toolbar) ---------- */
 .editor{border:1px solid #DADCE4;border-radius:22px;background:#fff;overflow:hidden}
@@ -303,6 +305,8 @@ main{min-height:70vh}
 .toolbar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .toolbar .sep{width:1px;height:34px;background:#D2D3D9;margin:0 6px}
 .toolbar .ico{width:48px;padding:0;display:grid;place-items:center}
+.editor-radius{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.editor-radius select{height:40px;padding:0 10px;border:1px solid #DDDEE3;border-radius:10px;background:#fff;color:inherit;font:inherit}
 .editable{min-height:180px;padding:18px 20px;outline:none}
 .textarea-editor{width:100%;display:block;resize:vertical;border:0;border-radius:0;background:#fff;font:inherit;color:inherit}
 .textarea-editor:focus{outline:none;box-shadow:none}
@@ -397,8 +401,14 @@ main{min-height:70vh}
 
 /* profile */
 .prof-photo{background:#F7F8FC;border:1px solid #E6E8F0;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.prof-photo .pic{width:min(290px,70vw);aspect-ratio:1/1;border-radius:36px;overflow:hidden;background:var(--teal)}
+.prof-photo .pic{width:min(290px,70vw);aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:var(--teal)}
 .prof-photo .pic img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-wrap{position:relative}
+.avatar-edit{position:absolute;right:10px;bottom:10px;width:38px;height:38px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(20,24,36,.2);cursor:pointer}
+.avatar-picker{width:min(480px,100%)}
+.avatar-options.avatar-picker-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.avatar-picker-options .avatar-option{padding:4px;border-radius:16px}
+.avatar-picker-options .avatar-option img{border-radius:11px}
 .avatar-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .avatar-option{padding:3px;aspect-ratio:1;border:2px solid transparent;border-radius:12px;background:#fff;cursor:pointer}
 .avatar-option.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
@@ -672,6 +682,7 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .upl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .upl-row .th{width:74px;height:74px;border-radius:16px;overflow:hidden;position:relative;background:var(--blue-l)}
 .upl-row .th img{width:100%;height:100%;object-fit:cover}
+.upl-row .th img{border-radius:inherit}
 .upl-row .th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(20,24,36,.7);color:#fff;display:grid;place-items:center}
 .upl-row .th button svg{width:12px;height:12px}
 .upl-add{width:74px;height:74px;border-radius:16px;border:2px dashed #C9CDDB;display:grid;place-items:center;color:var(--muted);cursor:pointer;font-size:11px;text-align:center}
@@ -719,7 +730,7 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
   .order textarea{min-height:80px!important}
   .admin-note{font-size:13.5px;padding:10px 14px}
   .prof-photo{padding:16px;gap:12px}
-  .prof-photo .pic{width:150px;border-radius:28px}
+  .prof-photo .pic{width:150px;border-radius:50%}
   .circle-go{width:48px;height:48px}
   .field>label{font-size:14px!important}
   .input,.select{height:46px;font-size:14.5px}
