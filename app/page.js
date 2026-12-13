@@ -26,6 +26,7 @@ export default async function Home() {
     .map(v => ({ t: 'Pakai kode', o: v.code, a: (v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`) + (v.productId ? ` untuk ${d.products.find(p => p.id === v.productId)?.title || 'produk tertentu'}` : '') }));
   const cats = [...new Set(d.products.map(p => p.category))].slice(0, 5);
   const logos = d.logos.filter(l => l.media?.src);
+  const paymentMarks = (h.paymentMarks || []).filter(mark => mark.media?.src);
   const row = n => Array.from({ length: Math.max(2, Math.ceil(12 / Math.max(1, logos.length))) * 2 }, () => logos).flat().slice(0, n);
   const streak = u ? streakOf(structuredClone(u)) : null;
   const testis = d.testimonials.filter(t => t.status === 'tampil').slice(0, 3);
@@ -41,7 +42,7 @@ export default async function Home() {
               <Split as="div" className="sub-red" text={h.red} />
               <p className="tagline">{h.tagline}</p>
               <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Cari layanan favoritmu <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Lihat Testimoni Sobat</Link></div>
-              <div className="hero-meta"><span className="tag-sticker">( {h.sticker} )</span><div className="barcode" aria-hidden>{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ width: [1, 2, 1, 3, 1, 2][i % 6] }} />)}</div><span className="mini">Bayar QRIS dari e-wallet apa pun, detail akun dikirim ke halaman pesananmu.</span></div>
+              {paymentMarks.length > 0 && <div className="hero-meta"><div className="hero-payment-marks" aria-label="Logo pembayaran">{paymentMarks.map(mark => <span className="hero-payment-mark" key={mark.id} title={mark.name || 'Metode pembayaran'}><img src={mark.media.src} alt={mark.name || 'Metode pembayaran'} /></span>)}</div></div>}
             </div>
             <HeroCoin coin={h.coin} hero={hero && { id: hero.id, title: hero.title, price: hero.price, duration: hero.duration, media: hero.media }} />
           </div>

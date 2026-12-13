@@ -24,8 +24,11 @@ export const PUT = handle(async req => {
     if (b.privacy !== undefined) d.privacy = sanitize(b.privacy);
     if (b.home) {
       const h = b.home, c = h.coin || {}, p = h.popup || {};
-      Object.assign(d.home, { headline: str(h.headline, 40) || 'Sobat Premium', red: str(h.red, 40), tagline: str(h.tagline, 300), sticker: str(h.sticker, 24) });
+      Object.assign(d.home, { headline: str(h.headline, 40) || 'Sobat Premium', red: str(h.red, 40), tagline: str(h.tagline, 300) });
       d.home.coin = { front: media(c.front) || d.home.coin.front, back: media(c.back) || d.home.coin.back, interval: num(c.interval, 3, 60) || 10, label: str(c.label, 40), link: link(c.link, '/produk') };
+      const marks = Array.isArray(h.paymentMarks) ? h.paymentMarks.slice(0, 8) : d.home.paymentMarks || [];
+      d.home.paymentMarks = marks.map((mark, index) => ({ id: str(mark.id, 80) || `payment-${index + 1}`, name: str(mark.name, 40), media: media(mark.media) }));
+      while (d.home.paymentMarks.length < 3) d.home.paymentMarks.push({ id: `payment-${d.home.paymentMarks.length + 1}`, name: '', media: null });
       d.home.popup = { active: !!p.active, title: str(p.title, 80), text: str(p.text, 400), button: str(p.button, 40), link: link(p.link, '/produk'), media: media(p.media) };
     }
     if (b.settings) {
