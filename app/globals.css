@@ -704,6 +704,13 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .cmt img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--teal);flex:none}
 .cmt b{font-size:14px}.cmt p{font-size:14.5px;margin-top:2px;white-space:pre-wrap}
 .cmt-author{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cmt-thread+.cmt-thread{margin-top:8px}
+.comment-reply-actions{display:flex;align-items:center;gap:10px;margin-top:6px}
+.comment-reply-button{color:var(--blue);font-size:12.5px;font-weight:700}
+.comment-reply-button:hover{text-decoration:underline}
+.comment-reply-button.danger{color:var(--red)}
+.comment-reply-form{display:grid;gap:8px;margin:10px 0 12px;padding:12px;background:#F7F8FC;border-radius:14px}
+.comment-reply-form .comment-reply-actions{justify-content:flex-end;margin-top:0}
 .admin-comment-manager{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
 .admin-comment-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
 .admin-comment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}

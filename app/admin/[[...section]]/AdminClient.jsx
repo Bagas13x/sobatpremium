@@ -188,7 +188,7 @@ function AutoStock({ d, head, reload }) {
   };
   return <>{head('Stok Otomatis')}<form className="panel form-stack" onSubmit={save}>
     <div className="field"><label htmlFor="auto-stock-product">Produk</label><select className="select" id="auto-stock-product" value={productId} onChange={e => setProductId(e.target.value)}>{d.products.map(product => <option key={product.id} value={product.id}>{product.title}</option>)}</select></div>
-    {productId ? <><div className="field"><label htmlFor="auto-stock-lines">Teks stok, satu stok per baris</label><textarea className="textarea" id="auto-stock-lines" rows={12} value={text} onChange={e => setText(e.target.value)} placeholder={'akun@email.com | kata sandi\nakun2@email.com | kata sandi2'} /><span className="muted">Stok manual: <b>{manualStock}</b> · Otomatis tersisa: <b>{remaining}</b> · Total tersedia: <b>{totalStock}</b>. Menambah baris tidak mengubah angka manual. Baris yang direservasi order kembali jika belum dibayar lalu dibatalkan.</span></div>
+    {productId ? <><div className="field"><label htmlFor="auto-stock-lines">Teks stok, satu stok per baris</label><textarea className="textarea" id="auto-stock-lines" rows={12} value={text} onChange={e => setText(e.target.value)} placeholder={'akun@email.com | kata sandi\nakun2@email.com | kata sandi2'} /></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="submit" className="btn btn-blue" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan stok'}</button>{enabled && <button type="button" className="btn btn-ghost" disabled={busy} onClick={disable}>Matikan stok otomatis</button>}</div>
     </> : <p className="empty">Belum ada produk. Tambahkan produk terlebih dahulu.</p>}
   </form></>;
