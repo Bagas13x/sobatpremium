@@ -11,6 +11,7 @@ import { ProductCard, InfoCard } from '@/components/Cards';
 import StreakCard from '@/components/StreakCard';
 import TestiCard from '@/components/TestiCard';
 import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
+import { availableStock } from '@/lib/auto-stock';
 
 export const dynamic = 'force-dynamic';
 const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
@@ -51,7 +52,7 @@ export default async function Home() {
 
       <section className="section" style={{ paddingTop: 20 }}><div className="wrap">
         <div className="sec-head"><div className="left"><h2 className="h2 split" aria-label="Produk Terbaik"><span className="w"><span className="wi">Produk</span></span> <span className="w"><span className="wi tone">Terbaik</span></span></h2></div><Link className="link-soft" href="/produk">Semua Layanan &gt;</Link></div>
-        <div className="grid-p3">{best.map((p, i) => <ProductCard key={p.id} p={p} rank={i + 1} voucher={pv[p.voucherId]?.active ? pv[p.voucherId] : null} />)}</div>
+        <div className="grid-p3">{best.map((p, i) => <ProductCard key={p.id} p={{ ...p, stock: availableStock(d, p) }} rank={i + 1} voucher={pv[p.voucherId]?.active ? pv[p.voucherId] : null} />)}</div>
       </div></section>
 
       <section className="section" style={{ paddingTop: 0 }}>

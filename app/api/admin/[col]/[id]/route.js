@@ -34,7 +34,10 @@ export const PUT = handle(async (req, ctx) => {
 });
 export const DELETE = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { col, id } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
-  const done = await update(d => { const n = d[col].length; d[col] = d[col].filter(x => x.id !== id); if (col === 'vouchers') d.products.forEach(p => { if (p.voucherId === id) p.voucherId = ''; }); logAct(d, a.id, `Admin menghapus ${COLLECTIONS[col].label}`); return d[col].length < n; });
+  const result = await update(d => {
+    if (col === 'products' && d.orders.some(order => !order.paidAt && order.autoDelivery?.[id]?.length)) return { error: 'Produk masih memiliki order belum dibayar dengan stok yang direservasi.' };
+    const n = d[col].length; d[col] = d[col].filter(x => x.id !== id); if (col === 'products') delete d.autoStocks?.[id]; if (col === 'vouchers') d.products.forEach(p => { if (p.voucherId === id) p.voucherId = ''; }); logAct(d, a.id, `Admin menghapus ${COLLECTIONS[col].label}`); return { deleted: d[col].length < n };
+  });
   refreshInfoPages(col);
-  return done ? ok({}) : fail('Data tidak ditemukan', 404);
+  return result.error ? fail(result.error) : result.deleted ? ok({}) : fail('Data tidak ditemukan', 404);
 });

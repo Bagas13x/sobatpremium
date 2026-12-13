@@ -9,9 +9,11 @@ import Split from '@/components/Split';
 import TestiCard from '@/components/TestiCard';
 import { ProductCard } from '@/components/Cards';
 import BuyBox from './BuyBox';
+import { availableStock } from '@/lib/auto-stock';
 export async function generateMetadata({ params }) { const { id } = await params; const x = (await db()).products.find(i => i.id === id); return { title: x?.title || 'Sobat Premium' }; }
 export default async function Page({ params }) {
   const { id } = await params; const d = (await db()); const p = d.products.find(x => x.id === id); if (!p) notFound();
+  const stock = availableStock(d, p);
   const u = await currentUser();
   const v = d.vouchers.find(x => x.id === p.voucherId && x.active && !x.ownerId);
   const testi = d.testimonials.filter(t => t.productId === p.id && t.status === 'tampil');
@@ -27,13 +29,13 @@ export default async function Page({ params }) {
           <ul className="feat">{String(p.features || '').split('\n').filter(Boolean).map((f, i) => <li key={i}>{f}</li>)}</ul>
           {v && <p className="chip pink" style={{ height: 34, marginBottom: 10 }}>Pakai kode {v.code} · {v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`}</p>}
           <div className="pd-price">{rp(p.price)}</div>
-          <p style={{ color: 'var(--blue)', marginTop: 10, fontSize: 17 }}>{p.stock > 0 ? <><b>Stok tersedia:</b> <b>{p.stock}</b></> : <b className="stock-low">Stok habis</b>}</p>
+          <p style={{ color: 'var(--blue)', marginTop: 10, fontSize: 17 }}>{stock > 0 ? <><b>Stok tersedia:</b> <b>{stock}</b></> : <b className="stock-low">Stok habis</b>}</p>
           <p style={{ marginTop: 10, fontSize: 16 }}><b>Durasi:</b> {p.duration}</p>
-          <BuyBox id={p.id} stock={p.stock} />
+          <BuyBox id={p.id} stock={stock} />
         </div>
       </div>
       {testi.length > 0 && <section className="section" style={{ paddingBottom: 0 }}><Split className="h2" text="Testimoni produk ini" style={{ marginBottom: 24 }} /><div className="grid-testi">{testi.map(t => <TestiCard key={t.id} t={pubT(d, t)} me={u?.id} />)}</div></section>}
-      {rel.length > 0 && <section className="section"><Split className="h2" text="Produk serupa" style={{ marginBottom: 24 }} /><div className="grid-p3">{rel.map(x => <ProductCard key={x.id} p={x} />)}</div></section>}
+      {rel.length > 0 && <section className="section"><Split className="h2" text="Produk serupa" style={{ marginBottom: 24 }} /><div className="grid-p3">{rel.map(x => <ProductCard key={x.id} p={{ ...x, stock: availableStock(d, x) }} />)}</div></section>}
       <div style={{ textAlign: 'center', padding: '40px 0' }}><img src="/media/logo.webp" alt="Sobat Premium" style={{ width: 'min(320px,60%)', margin: '0 auto' }} /><Link href="/privasi" style={{ textDecoration: 'underline', color: 'var(--muted)', display: 'inline-block', marginTop: 24 }}>Kebijakan Privasi &amp; Sertifikasi Layanan</Link></div>
     </div>
   );

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { IBell, ICard, IReceipt, ITrash } from '@/components/Icons';
+import { IBell, IQR, IReceipt, ITrash } from '@/components/Icons';
 import { api, toast, confirmBox, waLink } from '@/lib/client';
 import { openPayment } from '@/lib/payment';
 import { rp, fmtDT, STATUS, CANCEL } from '@/lib/format';
@@ -26,7 +26,7 @@ function Order({ o, u, active, wa, rewardValue }) {
       <div className="act"><button className="btn btn-wa" onClick={confirm}>Konfirmasi pesanan &amp; kirim ke admin</button><button className="round-ic blue" onClick={remind} aria-label="Ingatkan admin" title="Ingatkan admin"><IBell /></button></div>
       <div className="tools">
         {paid ? <Link className="round-ic line" href={`/struk/${o.id}`} aria-label="Lihat struk" title="Struk pembayaran"><IReceipt /></Link>
-          : o.status === 'belum_bayar' ? <><button className="round-ic soft" onClick={() => openPayment(o.id, { rewardValue, onPaid: () => router.push('/struk/' + o.id), onChange: () => router.refresh() })} aria-label="Bayar sekarang"><ICard /></button><span className="muted" style={{ fontSize: 14 }}>Bayar sekarang</span></> : null}
+          : o.status === 'belum_bayar' ? <><button className="round-ic soft" onClick={() => openPayment(o.id, { rewardValue, onPaid: () => router.push('/struk/' + o.id), onChange: () => router.refresh() })} aria-label={o.payment?.status === 'pending' ? 'Buka QRIS' : 'Buat QRIS'} title={o.payment?.status === 'pending' ? 'Buka QRIS yang sedang aktif' : 'Buat QRIS'}><IQR /></button><span className="muted" style={{ fontSize: 14 }}>{o.payment?.status === 'pending' ? 'Buka QRIS' : 'Bayar dengan QRIS'}</span></> : null}
         {(o.status === 'belum_bayar' || (o.status === 'diproses' && o.cancel === 'belum')) && <button className="btn btn-danger btn-sm" style={{ marginLeft: 'auto' }} onClick={cancel}>{o.status === 'belum_bayar' ? 'Batalkan pesanan' : 'Ajukan pembatalan'}</button>}
       </div>
     </article>

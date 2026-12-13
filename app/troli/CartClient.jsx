@@ -36,7 +36,7 @@ export default function CartClient({ rewardValue }) {
   const buy = async () => {
     if (!me) { toast('Masuk dulu ya'); return router.push('/login?next=/troli'); }
     if (!me.phone) { toast('Lengkapi nomor WhatsApp di profil dulu', 'err'); return router.push('/profil'); }
-    for (const i of sel) { const p = prods[i.pid]; if (p.stock < i.qty && !await confirmBox(`Stok ${p.title} tinggal ${p.stock}. Lanjutkan sebagai Pre-Order?`, 'Lanjut Pre-Order', false)) return; }
+    for (const i of sel) { const p = prods[i.pid]; if (p.autoStock && p.stock < i.qty) return toast(`Stok ${p.title} tidak cukup. Stok otomatis tidak menerima pre-order.`, 'err'); if (p.stock < i.qty && !await confirmBox(`Stok ${p.title} tinggal ${p.stock}. Lanjutkan sebagai Pre-Order?`, 'Lanjut Pre-Order', false)) return; }
     setBusy(true);
     try {
       const { order } = await api('/api/orders', { method: 'POST', body: { lines: sel.map(({ pid, qty }) => ({ pid, qty })), voucher: applied, agree } });

@@ -8,14 +8,15 @@ import { CrudSection, MediaField, Modal } from './AdminUI';
 import { api, toast, confirmBox, waLink } from '@/lib/client';
 import { rp, fmtDT, fmtD, STATUS, plain } from '@/lib/format';
 import { PROFILE_AVATARS } from '@/lib/profile-avatars';
+import { availableStock } from '@/lib/auto-stock';
 
-const SIDE = [['dashboard', 'Dashboard', 'Statistik & order'], ['user', 'User', 'Lihat data user & aktivitas'], ['order', 'Order', 'Status pesanan user'], ['produk', 'Produk', 'CRUD produk'], ['informasi', 'Sobat News', 'Kelola kartu Sobat News'], ['logo', 'Logo Komoditas', 'Foto/logo marquee beranda'], ['voucher', 'Voucher', 'CRUD voucher diskon'], ['footer', 'Footer Link', 'CRUD link footer'], ['menu', 'Menu Navigasi', 'Menu hamburger & submenu'], ['testimoni', 'Testimoni', 'Moderasi, reaksi & komentar'], ['privasi', 'Kebijakan Privasi', 'Atur konten halaman privasi'], ['foto', 'Foto Profil', 'Kelola foto profil user'], ['homepage', 'Homepage', 'Koin hero & popup iklan'], ['pembayaran', 'Pembayaran', 'KiPay, WhatsApp & Telegram'], ['preview', 'Preview', 'Lihat hasil realtime']];
+const SIDE = [['dashboard', 'Dashboard', 'Statistik & order'], ['user', 'User', 'Lihat data user & aktivitas'], ['order', 'Order', 'Status pesanan user'], ['produk', 'Produk', 'CRUD produk'], ['stok', 'Stok Otomatis', 'Kelola stok teks per produk'], ['informasi', 'Sobat News', 'Kelola kartu Sobat News'], ['logo', 'Logo Komoditas', 'Foto/logo marquee beranda'], ['voucher', 'Voucher', 'CRUD voucher diskon'], ['footer', 'Footer Link', 'CRUD link footer'], ['menu', 'Menu Navigasi', 'Menu hamburger & submenu'], ['testimoni', 'Testimoni', 'Moderasi, reaksi & komentar'], ['privasi', 'Kebijakan Privasi', 'Atur konten halaman privasi'], ['foto', 'Foto Profil', 'Kelola foto profil user'], ['homepage', 'Homepage', 'Koin hero & popup iklan'], ['pembayaran', 'Pembayaran', 'KiPay, WhatsApp & Telegram'], ['preview', 'Preview', 'Lihat hasil realtime']];
 const th = (m, t) => <div className="th"><Media m={m} title={t} /></div>;
 function configs(d) {
   return {
-    produk: { col: 'products', title: 'Produk', add: 'Tambah Produk', def: () => ({ category: 'App Premium', duration: '1 Bulan', stock: 10, hero: false, best: false, voucherId: '' }),
-      fields: [{ k: 'title', l: 'Judul produk', t: 'text', req: 1 }, { k: 'category', l: 'Kategori', t: 'datalist', opts: [...new Set(['App Premium', 'Streaming', 'Kerja', 'Belajar', ...d.products.map(p => p.category)])], req: 1, half: 1 }, { k: 'duration', l: 'Durasi', t: 'text', ph: '1 Bulan', half: 1 }, { k: 'price', l: 'Harga (Rp)', t: 'number', req: 1, half: 1, min: 0 }, { k: 'stock', l: 'Stok', t: 'number', half: 1, min: 0 }, { k: 'voucherId', l: 'Voucher', t: 'select', opts: [['', 'Tanpa voucher'], ...d.vouchers.filter(v => !v.ownerId).map(v => [v.id, v.code])] }, { k: 'desc', l: 'Deskripsi', t: 'textarea', req: 1 }, { k: 'features', l: 'Fitur (satu per baris)', t: 'textarea' }, { k: 'media', l: 'Foto / video produk (video diputar loop)', t: 'media' }, { k: 'hero', l: 'Jadikan produk hero di halaman utama', t: 'check' }, { k: 'best', l: 'Tandai sebagai produk terbaik', t: 'check' }],
-      cols: [['', p => th(p.media, p.title)], ['Judul', p => <><b>{p.title}</b><br /><span className="muted">{p.category} · {p.duration}</span></>], ['Harga', p => rp(p.price)], ['Stok', p => <b className={p.stock < 10 ? 'stock-low' : ''}>{p.stock}</b>], ['Terjual', p => p.sold || 0], ['Label', p => <>{p.hero && <span className="chip pink">Hero</span>} {p.best && <span className="chip">Terbaik</span>}</>]] },
+    produk: { col: 'products', title: 'Produk', add: 'Tambah Produk', note: 'Stok manual tidak berubah saat menambah stok otomatis. Total tersedia = stok manual + stok otomatis.', def: () => ({ category: 'App Premium', duration: '1 Bulan', stock: 10, hero: false, best: false, voucherId: '' }),
+      fields: [{ k: 'title', l: 'Judul produk', t: 'text', req: 1 }, { k: 'category', l: 'Kategori', t: 'datalist', opts: [...new Set(['App Premium', 'Streaming', 'Kerja', 'Belajar', ...d.products.map(p => p.category)])], req: 1, half: 1 }, { k: 'duration', l: 'Durasi', t: 'text', ph: '1 Bulan', half: 1 }, { k: 'price', l: 'Harga (Rp)', t: 'number', req: 1, half: 1, min: 0 }, { k: 'stock', l: 'Stok manual', t: 'number', half: 1, min: 0 }, { k: 'voucherId', l: 'Voucher', t: 'select', opts: [['', 'Tanpa voucher'], ...d.vouchers.filter(v => !v.ownerId).map(v => [v.id, v.code])] }, { k: 'desc', l: 'Deskripsi', t: 'textarea', req: 1 }, { k: 'features', l: 'Fitur (satu per baris)', t: 'textarea' }, { k: 'media', l: 'Foto / video produk (video diputar loop)', t: 'media' }, { k: 'hero', l: 'Jadikan produk hero di halaman utama', t: 'check' }, { k: 'best', l: 'Tandai sebagai produk terbaik', t: 'check' }],
+      cols: [['', p => th(p.media, p.title)], ['Judul', p => <><b>{p.title}</b><br /><span className="muted">{p.category} · {p.duration}</span></>], ['Harga', p => rp(p.price)], ['Stok', p => { const stock = availableStock(d, p); return <b className={stock < 10 ? 'stock-low' : ''}>{stock}</b>; }], ['Terjual', p => p.sold || 0], ['Label', p => <>{p.hero && <span className="chip pink">Hero</span>} {p.best && <span className="chip">Terbaik</span>}</>]] },
     informasi: { col: 'infos', title: 'Sobat News', add: 'Tambah Sobat News', def: () => ({ size: 'normal', color: 'c-blue', tag: 'Info' }),
       fields: [{ k: 'title', l: 'Judul Sobat News', t: 'text', req: 1 }, { k: 'tag', l: 'Label', t: 'text', half: 1 }, { k: 'size', l: 'Ukuran kartu', t: 'select', opts: [['normal', 'Normal'], ['lebar', 'Lebar'], ['tinggi', 'Tinggi']], half: 1 }, { k: 'color', l: 'Warna (tanpa media)', t: 'select', opts: [['c-blue', 'Biru'], ['c-pink', 'Pink'], ['c-yellow', 'Kuning'], ['c-cream', 'Putih']] }, { k: 'desc', l: 'Deskripsi', t: 'textarea', req: 1 }, { k: 'media', l: 'Foto / video', t: 'media' }],
       cols: [['', x => th(x.media, x.title)], ['Judul', x => <b>{x.title}</b>], ['Label', x => <span className="chip">{x.tag}</span>], ['Ukuran', x => x.size], ['Tanggal', x => fmtD(x.createdAt)]] },
@@ -50,7 +51,7 @@ export default function AdminClient({ section, meId }) {
   let body = <div className="skeleton" style={{ height: 420 }} />;
   if (d) {
     const C = configs(d)[sec];
-    const Sec = { dashboard: Dashboard, user: Users, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
+    const Sec = { dashboard: Dashboard, user: Users, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, stok: AutoStock, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
     body = C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
   } else if (loadError) body = <div className="panel"><p>Data admin gagal dimuat: {loadError}</p><button type="button" className="btn btn-blue btn-sm" onClick={reload}>Coba lagi</button></div>;
   return <div className="wrap"><div className="admin">
@@ -68,7 +69,7 @@ function Dashboard({ d, head }) {
       <div className="panel" style={{ margin: 0 }}><b>Pendapatan 7 hari</b><svg viewBox="0 0 700 260" style={{ width: '100%', marginTop: 14 }} role="img" aria-label="Grafik pendapatan">{vals.map((v, i) => { const h = Math.round(v / mx * 190); return <g key={i}><rect x={i * 100 + 18} y={215 - h} width="64" height={Math.max(h, 3)} rx="14" fill={i === 6 ? '#3A55C4' : '#C9D2F3'}><title>{rp(v)}</title></rect><text x={i * 100 + 50} y="248" textAnchor="middle" fontSize="16" fill="#6B7287">{days[i].toLocaleDateString('id-ID', { weekday: 'short' })}</text>{v ? <text x={i * 100 + 50} y={205 - h} textAnchor="middle" fontSize="14" fontWeight="700" fill="#27406B">{Math.round(v / 1000)}K</text> : null}</g>; })}</svg></div>
       <div className="panel" style={{ margin: 0 }}><b>Status order</b><div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>{Object.entries(STATUS).map(([k, l]) => { const n = d.orders.filter(o => o.status === k).length; return <div key={k}><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span className={`sbadge s-${k}`} style={{ height: 26, fontSize: 12.5 }}>{l}</span><b>{n}</b></div><div style={{ height: 8, background: '#fff', border: '1px solid var(--line)', borderRadius: 9, marginTop: 6 }}><div style={{ height: '100%', width: `${d.orders.length ? n / d.orders.length * 100 : 0}%`, background: 'var(--blue)', borderRadius: 9 }} /></div></div>; })}</div></div>
     </div>
-    <div className="panel" style={{ marginTop: 16 }}><b>Stok menipis</b><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>{d.products.filter(p => p.stock < 10).map(p => <Link key={p.id} className="chip red" href="/admin/produk">{p.title}: {p.stock}</Link>)}{!d.products.some(p => p.stock < 10) && <span className="muted">Semua stok aman</span>}</div></div>
+    <div className="panel" style={{ marginTop: 16 }}><b>Stok menipis</b><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>{d.products.filter(p => availableStock(d, p) < 10).map(p => <Link key={p.id} className="chip red" href="/admin/produk">{p.title}: {availableStock(d, p)}</Link>)}{!d.products.some(p => availableStock(d, p) < 10) && <span className="muted">Semua stok aman</span>}</div></div>
     <div className="panel"><b>Order terbaru</b><div className="tbl-wrap" style={{ marginTop: 12 }}><table className="tbl"><thead><tr><th>ID</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tanggal</th></tr></thead><tbody>{d.orders.slice(0, 8).map(o => <tr key={o.id}><td>#{o.id.slice(0, 8)}</td><td>{d.users.find(u => u.id === o.userId)?.username || '-'}</td><td>{rp(o.total)}</td><td><span className={`sbadge s-${o.status}`} style={{ height: 28, fontSize: 12.5 }}>{STATUS[o.status]}</span></td><td>{fmtDT(o.createdAt)}</td></tr>)}{!d.orders.length && <tr><td colSpan="5" className="empty">Belum ada order</td></tr>}</tbody></table></div></div>
     <div className="panel"><b>Log notifikasi WhatsApp &amp; Telegram</b><div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12, maxHeight: 320, overflow: 'auto' }} data-lenis-prevent>{d.notifLog.slice(0, 30).map(n => <div key={n.id} style={{ border: '1px solid var(--line)', borderRadius: 14, padding: '10px 14px', fontSize: 13 }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><span className="chip">{n.kind}</span><span className="muted">{fmtDT(n.at)}</span></div><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', marginTop: 6 }}>{n.text.slice(0, 260)}</pre><span className="muted">Hasil: {JSON.stringify(n.result)}</span></div>)}{!d.notifLog.length && <span className="muted">Belum ada notifikasi</span>}</div></div>
   </>;
@@ -139,6 +140,36 @@ function Privacy({ d, head }) {
   const ed = useRef(null);
   const save = async () => { try { await api('/api/admin/site', { method: 'PUT', body: { privacy: ed.current.get() } }); toast('Kebijakan privasi disimpan', 'ok'); } catch (e) { toast(e.message, 'err'); } };
   return <>{head('Kebijakan Privasi', <Link className="btn btn-soft btn-sm" href="/privasi" target="_blank">Lihat halaman</Link>)}<RichEditor ref={ed} initial={d.privacy} allowImages /><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button className="btn btn-blue" onClick={save}>Simpan konten</button></div></>;
+}
+function AutoStock({ d, head, reload }) {
+  const firstProduct = d.products[0]?.id || '';
+  const [productId, setProductId] = useState(firstProduct);
+  const [text, setText] = useState(() => (d.autoStocks?.[firstProduct] || []).join('\n'));
+  const [busy, setBusy] = useState(false);
+  const enabled = Object.hasOwn(d.autoStocks || {}, productId);
+  const remaining = enabled ? d.autoStocks[productId].length : 0;
+  const product = d.products.find(item => item.id === productId);
+  const manualStock = product?.stock || 0, totalStock = product ? availableStock(d, product) : 0;
+  useEffect(() => { setText((d.autoStocks?.[productId] || []).join('\n')); }, [d.autoStocks, productId]);
+  const save = async e => {
+    e.preventDefault(); setBusy(true);
+    try { await api('/api/admin/auto-stock', { method: 'PUT', body: { productId, text } }); toast('Stok otomatis disimpan', 'ok'); await reload(); }
+    catch (error) { toast(error.message, 'err'); }
+    finally { setBusy(false); }
+  };
+  const disable = async () => {
+    if (!await confirmBox('Sisa teks stok akan dihapus dan diubah menjadi jumlah stok angka. Lanjutkan?', 'Matikan stok otomatis')) return;
+    setBusy(true);
+    try { await api('/api/admin/auto-stock', { method: 'PUT', body: { productId, enabled: false } }); toast('Stok otomatis dimatikan', 'ok'); await reload(); }
+    catch (error) { toast(error.message, 'err'); }
+    finally { setBusy(false); }
+  };
+  return <>{head('Stok Otomatis')}<form className="panel form-stack" onSubmit={save}>
+    <div className="field"><label htmlFor="auto-stock-product">Produk</label><select className="select" id="auto-stock-product" value={productId} onChange={e => setProductId(e.target.value)}>{d.products.map(product => <option key={product.id} value={product.id}>{product.title}</option>)}</select></div>
+    {productId ? <><div className="field"><label htmlFor="auto-stock-lines">Teks stok, satu stok per baris</label><textarea className="textarea" id="auto-stock-lines" rows={12} value={text} onChange={e => setText(e.target.value)} placeholder={'akun@email.com | kata sandi\nakun2@email.com | kata sandi2'} /><span className="muted">Stok manual: <b>{manualStock}</b> · Otomatis tersisa: <b>{remaining}</b> · Total tersedia: <b>{totalStock}</b>. Menambah baris tidak mengubah angka manual. Baris yang direservasi order kembali jika belum dibayar lalu dibatalkan.</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="submit" className="btn btn-blue" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan stok'}</button>{enabled && <button type="button" className="btn btn-ghost" disabled={busy} onClick={disable}>Matikan stok otomatis</button>}</div>
+    </> : <p className="empty">Belum ada produk. Tambahkan produk terlebih dahulu.</p>}
+  </form></>;
 }
 function Photos({ d, head, reload }) {
   const [busy, setBusy] = useState('');

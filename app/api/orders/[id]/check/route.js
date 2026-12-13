@@ -2,6 +2,7 @@ import { db, update } from '@/lib/db';
 import { ownOrder } from '@/lib/ownOrder';
 import { getTx } from '@/lib/kipay';
 import { markPaid, report } from '@/lib/orders';
+import { returnAutoStock } from '@/lib/auto-stock';
 import { notify } from '@/lib/notify';
 import { ok, handle } from '@/lib/api';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,6 @@ export const GET = handle(async (req, ctx) => {
     if (gain !== null) notify(report((await db()), (await db()).orders.find(x => x.id === id)), 'pembayaran');
     return ok({ status: 'paid', streak: (await db()).orders.find(x => x.id === id).streakGain });
   }
-  if (t.status !== o.payment.status) await update(d => { const x = d.orders.find(q => q.id === id); x.payment.status = t.status; if (t.status === 'cancelled' && x.status === 'belum_bayar') x.status = 'dibatalkan'; });
+  if (t.status !== o.payment.status) await update(d => { const x = d.orders.find(q => q.id === id); x.payment.status = t.status; if (['cancelled', 'expired'].includes(t.status) && x.status === 'belum_bayar') { returnAutoStock(d, x); x.status = t.status === 'expired' ? 'kedaluwarsa' : 'dibatalkan'; } });
   return ok({ status: t.status, expires_at: t.expires_at });
 });

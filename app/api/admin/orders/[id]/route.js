@@ -5,6 +5,7 @@ import { markPaid, report, logAct } from '@/lib/orders';
 import { notify } from '@/lib/notify';
 import { ok, fail, handle, body, str } from '@/lib/api';
 import { STATUS, rp, sid } from '@/lib/format';
+import { returnAutoStock } from '@/lib/auto-stock';
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
   const o = (await db({ fresh: true })).orders.find(x => x.id === id); if (!o) return fail('Order tidak ditemukan', 404);
@@ -21,16 +22,17 @@ export const PUT = handle(async (req, ctx) => {
   }
   if (b.action === 'approveCancel' || b.action === 'rejectCancel') {
     await update(d => { const x = d.orders.find(q => q.id === id);
-      if (b.action === 'approveCancel') { x.cancel = 'disetujui'; x.status = 'dibatalkan'; if (x.paidAt) x.items.forEach(i => { const p = d.products.find(q => q.id === i.pid); if (p) p.stock += i.qty; }); }
+      if (b.action === 'approveCancel') { x.cancel = 'disetujui'; x.status = 'dibatalkan'; if (x.paidAt) x.items.forEach(i => { const p = d.products.find(q => q.id === i.pid), autoQty = Math.max(0, Number(x.autoFulfilled?.[i.pid]) || 0); if (p) p.stock += Math.max(0, i.qty - autoQty); }); else returnAutoStock(d, x); }
       else x.cancel = 'ditolak';
       logAct(d, x.userId, `Pembatalan #${id.slice(0, 8)} ${x.cancel}`); });
     if (b.action === 'approveCancel') notify(`[BATAL DISETUJUI] Pesanan #${id}\nRefund: ${rp(o.total)}`, 'pembatalan');
     return ok({});
   }
+  if (b.status === 'sudah_bayar' && !o.paidAt) return fail('Gunakan aksi pembayaran agar stok otomatis terkirim dan tercatat.');
   await update(d => {
     const x = d.orders.find(q => q.id === id);
-    if (b.status && STATUS[b.status] && b.status !== x.status) { x.status = b.status; logAct(d, x.userId, `Status #${id.slice(0, 8)} → ${STATUS[b.status]}`); }
-    if (b.adminNote !== undefined) x.adminNote = str(b.adminNote, 1500);
+    if (b.status && STATUS[b.status] && b.status !== x.status) { if (!x.paidAt && ['dibatalkan', 'kedaluwarsa'].includes(b.status)) returnAutoStock(d, x); x.status = b.status; logAct(d, x.userId, `Status #${id.slice(0, 8)} → ${STATUS[b.status]}`); }
+    if (b.adminNote !== undefined) x.adminNote = str(b.adminNote, 10000);
     const cm = str(b.comment, 500); if (cm) x.comments.push({ by: 'admin', text: cm, at: Date.now() });
     logAct(d, a.id, `Admin memperbarui order #${id.slice(0, 8)}`);
   });

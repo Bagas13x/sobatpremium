@@ -11,6 +11,7 @@ export const IMapPin = p => <svg {...S({ size: 18, ...p })}><path d="M20 10c0 5-
 export const ILeft = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M15 5 7 12l8 7z" /></svg>;
 export const IRight = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m9 5 8 7-8 7z" /></svg>;
 export const ICard = () => <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M4 5h16a2 2 0 0 1 2 2v2H2V7a2 2 0 0 1 2-2zm-2 7h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3 3v1.5h5V15z" /></svg>;
+export const IQR = p => <svg {...S(p)}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v2" /></svg>;
 export const IReceipt = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M5 2h14v20l-2.3-1.5L14.3 22 12 20.5 9.7 22l-2.4-1.5L5 22zm3 5v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z" /></svg>;
 export const ITrash = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z" /></svg>;
 export const IStar = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" /></svg>;

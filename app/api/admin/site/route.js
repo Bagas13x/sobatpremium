@@ -13,7 +13,7 @@ export const GET = handle(async () => {
   await requireAdmin(); const d = structuredClone(await db());
   delete d.demoTx; delete d.secret; delete d.flags; const { secret, ...settings } = d.settings;
   d.users = d.users.map(u => { const x = publicUser(u); x.streak = streakOf(structuredClone(u)); return x; });
-  d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; });
+  d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; delete o.autoDelivery; });
   return ok({ ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind() });
 });
 const media = cleanMedia;
