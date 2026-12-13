@@ -874,6 +874,24 @@ a.btn{text-decoration:none}
 .notice{background:var(--blue-l);color:var(--navy);border-radius:16px;padding:12px 16px;font-size:14px}
 .notice.warn{background:#FFF3C4;color:#6b5200}
 .env-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#C9C6BD}.env-dot.on{background:#2E9E4F}
+.firebase-process{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff}
+.firebase-process[data-state="processing"]{background:var(--green);color:#fff}
+.firebase-process[data-state="rejected"]{background:var(--red);color:#fff}
+.firebase-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.firebase-state{display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.firebase-state-icon{width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:800;line-height:1}
+.firebase-state[data-state="active"]{background:var(--blue-l);color:var(--blue)}
+.firebase-state[data-state="ready"],.firebase-state[data-state="processing"]{background:var(--green-l);color:var(--green)}
+.firebase-state[data-state="processing"] .firebase-state-dot{animation:firebase-pulse .8s ease-in-out infinite alternate}
+.firebase-state[data-state="quota"]{background:#FDE8E3;color:var(--red)}
+.firebase-state[data-state="pending"]{background:#FFF3C4;color:#7A5B00}
+.firebase-state[data-state="missing"]{background:#F0F0F0;color:#666}
+.firebase-process-result{margin:12px 0 0;font-size:13px;font-weight:600}
+.firebase-process-result[data-state="success"]{color:var(--green)}
+.firebase-process-result[data-state="processing"]{color:var(--green);animation:firebase-pulse .8s ease-in-out infinite alternate}
+.firebase-process-result[data-state="rejected"]{color:var(--red)}
+@keyframes firebase-pulse{to{opacity:.55;transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){.firebase-spinner,.firebase-state-dot,.firebase-process-result{animation:none}}
 @media (prefers-reduced-motion:reduce){.mq-row,.coin{animation:none;transition:none}}
 
 /* =====================================================================

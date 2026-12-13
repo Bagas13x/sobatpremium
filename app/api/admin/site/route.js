@@ -1,4 +1,4 @@
-import { db, update } from '@/lib/db';
+import { db, firestoreStatus, update } from '@/lib/db';
 import { requireAdmin, publicUser } from '@/lib/auth';
 import { sanitize } from '@/lib/sanitize';
 import { notifyStatus } from '@/lib/notify';
@@ -14,7 +14,7 @@ export const GET = handle(async () => {
   delete d.demoTx; delete d.secret; delete d.flags; const { secret, ...settings } = d.settings;
   d.users = d.users.map(u => { const x = publicUser(u); x.streak = streakOf(structuredClone(u)); return x; });
   d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; delete o.autoDelivery; });
-  return ok({ ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind() });
+  return ok({ ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind(), firestoreProjects: await firestoreStatus() });
 });
 const media = cleanMedia;
 const link = (l, d = '/') => isSafeLink(l) ? l : d;
