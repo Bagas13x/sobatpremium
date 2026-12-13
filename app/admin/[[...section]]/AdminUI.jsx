@@ -40,7 +40,7 @@ export function MediaField({ value, onChange, accept = 'image/*,video/*', label 
     finally { setBusy(false); }
   };
   return <div className="field" style={{ gridColumn: '1/-1' }}><span className="lbl">{label}</span>
-    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>Pilih maks. 2 foto atau 1 video. Tiap file maks. 1 MB; foto dikompres otomatis.</span></span><input type="file" className="sr" accept={accept} multiple onChange={pick} /></label>
+    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>Pilih maks. 2 foto atau 1 video. Foto dikompres hingga 512 KB; video senyap dikompres jika browser mendukung, video bersuara tetap asli. Batas 1 MB per file.</span></span><input type="file" className="sr" accept={accept} multiple onChange={pick} /></label>
     {value?.src && <button type="button" className="btn btn-soft btn-xs" style={{ alignSelf: 'flex-start' }} onClick={() => onChange(null)}>Hapus media</button>}</div>;
 }
 function Field({ f, v, set }) {
