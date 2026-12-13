@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { db, isDatabaseReadOnly } from '@/lib/db';
 import { verifyPassword, startSession, publicUser } from '@/lib/auth';
 import { ok, fail, handle, body } from '@/lib/api';
 import { update } from '@/lib/db';
@@ -19,6 +19,6 @@ export const POST = handle(async req => {
   }
   tries.delete(key);
   await startSession(u);
-  await update(d => logAct(d, u.id, 'Masuk ke akun'));
+  if (!isDatabaseReadOnly()) await update(d => logAct(d, u.id, 'Masuk ke akun'));
   return ok({ user: publicUser(u) });
 });
