@@ -6,9 +6,9 @@ import RichEditor from '@/components/RichEditor';
 import { IX, IPlus, IEdit } from '@/components/Icons';
 import { api, toast, confirmBox, uploadFile } from '@/lib/client';
 
-export function Modal({ title, wide, onClose, children }) {
+export function Modal({ title, wide, className = '', onClose, children }) {
   useEffect(() => { window.__lenis?.stop(); const k = e => e.key === 'Escape' && onClose(); document.addEventListener('keydown', k); return () => { document.removeEventListener('keydown', k); if (!document.querySelector('.modal-wrap')) window.__lenis?.start(); }; }, [onClose]);
-  return <div className="modal-wrap" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className={'modal' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" data-lenis-prevent><div className="modal-head"><h3>{title}</h3><button className="modal-x" onClick={onClose} aria-label="Tutup"><IX /></button></div><div className="modal-body">{children}</div></div></div>;
+  return <div className="modal-wrap" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className={'modal' + (wide ? ' wide' : '') + (className ? ' ' + className : '')} role="dialog" aria-modal="true" data-lenis-prevent><div className="modal-head"><h3>{title}</h3><button className="modal-x" onClick={onClose} aria-label="Tutup"><IX /></button></div><div className="modal-body">{children}</div></div></div>;
 }
 export function MediaField({ value, onChange, accept = 'image/*,video/*', label }) {
   const [busy, setBusy] = useState(false);

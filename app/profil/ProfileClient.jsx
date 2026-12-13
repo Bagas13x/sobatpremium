@@ -9,17 +9,22 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
   const router = useRouter();
   const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
   const [avatar, setAvatar] = useState(PROFILE_AVATARS.includes(user.avatar) ? user.avatar : PROFILE_AVATARS[0]);
-  const [avatarBusy, setAvatarBusy] = useState(false), [avatarPicker, setAvatarPicker] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false), [avatarPicker, setAvatarPicker] = useState(false), [avatarClosing, setAvatarClosing] = useState(false);
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
   useEffect(() => {
     if (!avatarPicker) return;
-    const onKey = e => { if (e.key === 'Escape' && !avatarBusy) setAvatarPicker(false); };
+    const onKey = e => { if (e.key === 'Escape' && !avatarBusy && !avatarClosing) setAvatarClosing(true); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [avatarPicker, avatarBusy]);
+  }, [avatarPicker, avatarBusy, avatarClosing]);
+  useEffect(() => {
+    if (!avatarClosing) return;
+    const timer = setTimeout(() => { setAvatarPicker(false); setAvatarClosing(false); }, 300);
+    return () => clearTimeout(timer);
+  }, [avatarClosing]);
   const save = async e => { e.preventDefault(); if (returnTo && !f.phone.trim()) return toast('Isi nomor WhatsApp untuk melanjutkan.', 'err'); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profilmu berhasil diperbarui', 'ok'); if (returnTo) { router.replace(returnTo); router.refresh(); } else router.refresh(); } catch (er) { toast(er.message, 'err'); } };
   const changePw = async e => { e.preventDefault(); try { await api('/api/profile', { method: 'PUT', body: pw }); setPw({ oldPassword: '', newPassword: '' }); toast('Password berhasil diganti', 'ok'); } catch (er) { toast(er.message, 'err'); } };
-  const saveAvatar = async src => { if (avatarBusy) return; setAvatarBusy(true); try { await api('/api/profile', { method: 'PUT', body: { avatar: src } }); setAvatar(src); setAvatarPicker(false); await refreshMe(); router.refresh(); toast('Cakepp, sudah aku ubah', 'ok'); } catch (er) { toast(er.message, 'err'); } finally { setAvatarBusy(false); } };
+  const saveAvatar = async src => { if (avatarBusy) return; setAvatarBusy(true); try { await api('/api/profile', { method: 'PUT', body: { avatar: src } }); setAvatar(src); setAvatarClosing(true); await refreshMe(); router.refresh(); toast('Cakepp, sudah aku ubah', 'ok'); } catch (er) { toast(er.message, 'err'); } finally { setAvatarBusy(false); } };
   const logout = async () => { if (!await confirmBox('Yakin mau keluar dari akun?', 'Keluar', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Sampai jumpa lagi'); router.push('/'); router.refresh(); };
   const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
   return (
@@ -46,7 +51,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
       </div>
       <div style={{ marginTop: 18 }}>{children}</div>
       <button className="btn btn-ghost btn-xl btn-block" style={{ margin: '14px 0 40px' }} onClick={logout}>Keluar</button>
-      {avatarPicker && <div className="modal-wrap" onMouseDown={e => e.target === e.currentTarget && !avatarBusy && setAvatarPicker(false)}><section className="modal avatar-picker" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" data-lenis-prevent><div className="modal-head"><h3 id="avatar-picker-title">Pilih foto profil</h3><button type="button" className="modal-x" onClick={() => !avatarBusy && setAvatarPicker(false)} aria-label="Tutup"><IX /></button></div><div className="modal-body"><div className="avatar-options avatar-picker-options">{PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => saveAvatar(src)} disabled={avatarBusy || avatar === src} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}</div>{avatarBusy && <p className="muted" role="status" style={{ marginTop: 12, textAlign: 'center' }}>Menyimpan foto profil...</p>}</div></section></div>}
+      {avatarPicker && <div className={'modal-wrap avatar-picker-wrap' + (avatarClosing ? ' closing' : '')} onMouseDown={e => e.target === e.currentTarget && !avatarBusy && !avatarClosing && setAvatarClosing(true)}><section className="modal avatar-picker" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" data-lenis-prevent><div className="modal-head"><h3 id="avatar-picker-title">Pilih foto profil</h3><button type="button" className="modal-x" onClick={() => !avatarBusy && !avatarClosing && setAvatarClosing(true)} aria-label="Tutup"><IX /></button></div><div className="modal-body"><div className="avatar-options avatar-picker-options">{PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => saveAvatar(src)} disabled={avatarBusy || avatar === src} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}</div></div></section></div>}
     </div>
   );
 }

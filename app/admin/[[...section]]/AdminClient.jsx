@@ -90,7 +90,7 @@ function Users({ d, reload, head, meId }) {
     {pw && <Modal title="Password baru" onClose={() => setPw(null)}><p>Kirim password ini ke {pw.username} lalu minta ia menggantinya di halaman profil.</p><div className="code-box" style={{ margin: '14px 0', fontSize: 20, textAlign: 'center' }}>{pw.password}</div>{pw.phone && <a className="btn btn-blue btn-block" target="_blank" rel="noopener" href={waLink(pw.phone, `Halo ${pw.username}, password baru akun Sobat Premium kamu: ${pw.password}`)}>Kirim via WhatsApp</a>}</Modal>}
   </>;
 }
-function OrderCard({ o, d, reload }) {
+function OrderCard({ o, d, reload, onDelete }) {
   const u = d.users.find(x => x.id === o.userId) || { username: '(user dihapus)', email: '-', phone: '' };
   const [st, setSt] = useState(o.status), [note, setNote] = useState(o.adminNote || ''), [cm, setCm] = useState(''), [busy, setBusy] = useState(false);
   const call = async (b, msg) => { setBusy(true); try { const r = await api(`/api/admin/orders/${o.id}`, { method: 'PUT', body: b }); toast(msg || (r.status ? 'Status: ' + r.status : 'Tersimpan'), 'ok'); setCm(''); reload(); } catch (e) { toast(e.message, 'err'); } setBusy(false); };
@@ -109,13 +109,23 @@ function OrderCard({ o, d, reload }) {
       {!o.paidAt && o.status === 'belum_bayar' && <button className="btn btn-soft btn-sm" disabled={busy} onClick={async () => (await confirmBox('Tandai order ini lunas tanpa verifikasi QRIS?', 'Tandai lunas', false)) && call({ action: 'markPaid' }, 'Ditandai lunas')}>Tandai lunas manual</button>}
       {o.paidAt && <Link className="btn btn-soft btn-sm" href={`/struk/${o.id}`}>Struk</Link>}
       {o.cancel === 'diajukan' && <><button className="btn btn-danger btn-sm" onClick={() => call({ action: 'approveCancel' }, 'Pembatalan disetujui')}>Setujui batal</button><button className="btn btn-soft btn-sm" onClick={() => call({ action: 'rejectCancel' }, 'Pembatalan ditolak')}>Tolak batal</button></>}
+      <button className="btn btn-danger btn-sm" onClick={() => onDelete(o)}>Hapus order</button>
     </div></article>;
 }
 function Orders({ d, reload, head }) {
-  const [f, setF] = useState('semua');
-  const list = d.orders.filter(o => f === 'semua' || o.status === f || (f === 'batal' && o.cancel === 'diajukan'));
-  return <>{head('Order')}<div className="tabs">{[['semua', 'Semua'], ...Object.entries(STATUS), ['batal', 'Minta batal']].map(([k, l]) => <button key={k} className={'tab' + (k === f ? ' on' : '')} onClick={() => setF(k)}>{l}</button>)}</div>
-    {list.length ? list.map(o => <OrderCard key={o.id + o.status + (o.adminNote || '').length + o.comments.length + o.cancel} o={o} d={d} reload={reload} />) : <div className="panel empty" style={{ marginTop: 14 }}>Tidak ada order</div>}</>;
+  const [f, setF] = useState('semua'), [deleting, setDeleting] = useState(null), [deletePassword, setDeletePassword] = useState(''), [deleteBusy, setDeleteBusy] = useState(false), [deleteClosing, setDeleteClosing] = useState(false);
+  const closeDelete = force => { if ((deleteBusy && !force) || deleteClosing) return; setDeleteClosing(true); window.setTimeout(() => { setDeleting(null); setDeletePassword(''); setDeleteClosing(false); }, 260); };
+  const removeOrder = async e => {
+    e.preventDefault(); setDeleteBusy(true);
+    try { await api(`/api/admin/orders/${deleting.id}`, { method: 'DELETE', body: { password: deletePassword } }); toast('Order dihapus', 'ok'); reload(); setDeleteBusy(false); closeDelete(true); }
+    catch (er) { toast(er.message, 'err'); setDeleteBusy(false); }
+  };
+  const filters = [['semua', 'Semua'], ['belum_bayar', STATUS.belum_bayar], ['diproses', STATUS.diproses], ['sudah_bayar', 'Sudah Bayar'], ['dibatalkan', STATUS.dibatalkan], ['kedaluwarsa', STATUS.kedaluwarsa], ['batal', 'Minta batal']];
+  const list = d.orders.filter(o => f === 'semua' || (f === 'batal' ? o.cancel === 'diajukan' : f === 'sudah_bayar' ? !!o.paidAt || o.status === f : f === 'diproses' ? o.status === f && o.cancel !== 'diajukan' : o.status === f));
+  return <>{head('Order')}<div className="tabs">{filters.map(([k, l]) => <button key={k} className={'tab' + (k === f ? ' on' : '')} onClick={() => setF(k)}>{l}</button>)}</div>
+    {list.length ? list.map(o => <OrderCard key={o.id + o.status + (o.adminNote || '').length + o.comments.length + o.cancel} o={o} d={d} reload={reload} onDelete={order => { setDeleting(order); setDeletePassword(''); }} />) : <div className="panel empty" style={{ marginTop: 14 }}>Tidak ada order</div>}
+    {deleting && <Modal title="Hapus order?" className={'order-delete-modal' + (deleteClosing ? ' closing' : '')} onClose={() => closeDelete()}><p>Masukkan password konfirmasi untuk menghapus order <b>{deleting.id}</b> secara permanen.</p><form onSubmit={removeOrder} className="form-stack" style={{ marginTop: 14 }}><input className="input" type="password" autoComplete="current-password" placeholder="Password konfirmasi" value={deletePassword} onChange={e => setDeletePassword(e.target.value)} required disabled={deleteBusy || deleteClosing} /><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}><button type="button" className="btn btn-soft btn-sm" onClick={() => closeDelete()} disabled={deleteBusy || deleteClosing}>Batal</button><button className="btn btn-danger btn-sm" disabled={deleteBusy || deleteClosing || !deletePassword}>{deleteBusy ? 'Menghapus...' : 'Hapus permanen'}</button></div></form></Modal>}
+  </>;
 }
 function Testi({ d, reload, head }) {
   const [edit, setEdit] = useState(null), [likes, setLikes] = useState(0), [views, setViews] = useState(0), [busy, setBusy] = useState(false);

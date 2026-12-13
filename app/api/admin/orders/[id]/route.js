@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { db, update } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { getTx } from '@/lib/kipay';
@@ -6,6 +7,20 @@ import { notify } from '@/lib/notify';
 import { ok, fail, handle, body, str } from '@/lib/api';
 import { STATUS, rp, sid } from '@/lib/format';
 import { returnAutoStock } from '@/lib/auto-stock';
+export const DELETE = handle(async (req, ctx) => {
+  await requireAdmin();
+  const { id } = await ctx.params, { password } = await body(req);
+  const expected = Buffer.from(process.env.ORDER_DELETE_PASSWORD || 'sobatpremium26');
+  const provided = Buffer.from(String(password || ''));
+  if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) return fail('Password konfirmasi salah', 403);
+  const deleted = await update(d => {
+    const index = d.orders.findIndex(o => o.id === id);
+    if (index < 0) return false;
+    d.orders.splice(index, 1);
+    return true;
+  });
+  return deleted ? ok({}) : fail('Order tidak ditemukan', 404);
+});
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
   const o = (await db({ fresh: true })).orders.find(x => x.id === id); if (!o) return fail('Order tidak ditemukan', 404);
