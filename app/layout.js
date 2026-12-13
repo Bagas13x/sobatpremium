@@ -34,7 +34,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         {readOnly && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
-          Lagi mode tampilan sementara karena database penuh. Katalog ini bukan data live dan stok ditutup; akun, pesanan, atau perubahan belum bisa disimpan dulu.
+          Website lagi Perbaikan, Buat kamu yang mau order bisa lewat WhatsApp / Saluran (Scroll Paling bawah). Thanks You :3
         </div>}
         <Header menu={d.menu} label={d.settings.menuLabel} storeName={d.settings.storeName} />
         <main id="view">{children}</main>

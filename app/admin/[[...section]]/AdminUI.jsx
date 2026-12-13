@@ -12,9 +12,35 @@ export function Modal({ title, wide, onClose, children }) {
 }
 export function MediaField({ value, onChange, accept = 'image/*,video/*', label }) {
   const [busy, setBusy] = useState(false);
-  const pick = async e => { const f = e.target.files[0]; if (!f) return; setBusy(true); try { onChange(await uploadFile(f)); } catch (er) { toast(er.message, 'err'); } setBusy(false); e.target.value = ''; };
+  const photos = value?.type === 'image' ? (Array.isArray(value.photos) && value.photos.length ? value.photos : [value.src].filter(Boolean)) : [];
+  const pick = async e => {
+    const files = [...(e.target.files || [])]; e.target.value = '';
+    if (!files.length) return;
+    setBusy(true);
+    try {
+      const videos = files.filter(file => file.type.startsWith('video/'));
+      if (videos.length) {
+        if (files.length !== 1) throw new Error('Unggah satu video saja per media.');
+        onChange(await uploadFile(videos[0]));
+      } else {
+        const remaining = 2 - photos.length;
+        if (remaining < 1) throw new Error('Maksimal dua foto per media. Hapus media lama untuk menggantinya.');
+        const selected = files.slice(0, remaining), uploaded = [];
+        for (const file of selected) {
+          if (!file.type.startsWith('image/')) throw new Error('Pilih foto atau satu video.');
+          const media = await uploadFile(file);
+          if (media?.type !== 'image') throw new Error('Pilih file foto.');
+          uploaded.push(media.src);
+        }
+        const nextPhotos = [...photos, ...uploaded].slice(0, 2);
+        onChange({ type: 'image', src: nextPhotos[0], photos: nextPhotos });
+        if (files.length > remaining) toast('Maksimal dua foto per media.', 'err');
+      }
+    } catch (er) { toast(er.message, 'err'); }
+    finally { setBusy(false); }
+  };
   return <div className="field" style={{ gridColumn: '1/-1' }}><span className="lbl">{label}</span>
-    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>JPG, PNG, WEBP, GIF, MP4, atau WEBM (maks 1 MB). Foto dikompres otomatis; video tidak.</span></span><input type="file" className="sr" accept={accept} onChange={pick} /></label>
+    <label className="media-drop"><span className="pv">{busy ? 'Mengunggah...' : value?.src ? <Media m={value} title="" /> : 'Belum ada'}</span><span><b>Unggah foto / video</b><br /><span className="muted" style={{ fontSize: 13 }}>Pilih maks. 2 foto atau 1 video. Tiap file maks. 1 MB; foto dikompres otomatis.</span></span><input type="file" className="sr" accept={accept} multiple onChange={pick} /></label>
     {value?.src && <button type="button" className="btn btn-soft btn-xs" style={{ alignSelf: 'flex-start' }} onClick={() => onChange(null)}>Hapus media</button>}</div>;
 }
 function Field({ f, v, set }) {

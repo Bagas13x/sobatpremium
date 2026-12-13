@@ -15,6 +15,7 @@ export function Cover({ title = 'SP', className = '' }) {
 export default function Media({ m, title = '', className = '', contain }) {
   const style = contain ? { objectFit: 'contain' } : undefined;
   if (m?.src && m.type === 'video') return <video className={className} src={m.src} autoPlay muted loop playsInline preload="metadata" style={style} />;
+  if (Array.isArray(m?.photos) && m.photos.length > 1) return <div className={`media-gallery ${className}`.trim()}>{m.photos.slice(0, 2).map((src, i) => <img key={src} src={src} alt={title ? `${title} ${i + 1}` : ''} loading="lazy" style={style} />)}</div>;
   // eslint-disable-next-line @next/next/no-img-element
   if (m?.src) return <img className={className} src={m.src} alt={title} loading="lazy" style={style} />;
   return <Cover title={title} className={className} />;

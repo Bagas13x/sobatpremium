@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IArrow } from '@/components/Icons';
 import { api, toast, confirmBox, refreshMe, waLink } from '@/lib/client';
-const avatars = Array.from({ length: 8 }, (_, i) => `/media/avatars/avatar-${i + 1}.jpeg`);
+import { PROFILE_AVATARS } from '@/lib/profile-avatars';
 export default function ProfileClient({ user, wa, children, returnTo = '' }) {
   const router = useRouter();
   const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
-  const [avatar, setAvatar] = useState(avatars.includes(user.avatar) ? user.avatar : avatars[0]);
+  const [avatar, setAvatar] = useState(PROFILE_AVATARS.includes(user.avatar) ? user.avatar : PROFILE_AVATARS[0]);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
   const save = async e => { e.preventDefault(); if (returnTo && !f.phone.trim()) return toast('Isi nomor WhatsApp untuk melanjutkan.', 'err'); try { await api('/api/profile', { method: 'PUT', body: f }); await refreshMe(); toast('Profilmu berhasil diperbarui', 'ok'); if (returnTo) { router.replace(returnTo); router.refresh(); } else router.refresh(); } catch (er) { toast(er.message, 'err'); } };
@@ -23,7 +23,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
         <div className="prof-photo">
           <div className="pic"><img src={avatar} alt="Foto profil pilihan" /></div>
           <div className="avatar-options" aria-label="Pilih foto profil">
-            {avatars.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => setAvatar(src)} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}
+            {PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => setAvatar(src)} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}
           </div>
           <button type="button" className="btn btn-blue" onClick={saveAvatar} disabled={avatarBusy || avatar === user.avatar}>{avatarBusy ? 'Menyimpan...' : 'Simpan foto profil'}</button>
           {user.role === 'admin' && <Link href="/admin" className="circle-go" aria-label="Buka Dashboard Admin" title="Buka Dashboard Admin"><IArrow /></Link>}

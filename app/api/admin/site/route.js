@@ -7,6 +7,7 @@ import { storeKind } from '@/lib/db';
 import { logAct, streakOf } from '@/lib/orders';
 import { ok, handle, body, str, num } from '@/lib/api';
 import { isSafeLink } from '@/lib/format';
+import { cleanMedia } from '@/lib/collections';
 export const dynamic = 'force-dynamic';
 export const GET = handle(async () => {
   await requireAdmin(); const d = structuredClone(await db());
@@ -15,7 +16,7 @@ export const GET = handle(async () => {
   d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; });
   return ok({ ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind() });
 });
-const media = m => m && ['image', 'video'].includes(m.type) && /^(\/media\/|\/api\/media\/|https:\/\/)/.test(m.src || '') ? { type: m.type, src: m.src } : null;
+const media = cleanMedia;
 const link = (l, d = '/') => isSafeLink(l) ? l : d;
 export const PUT = handle(async req => {
   const a = await requireAdmin(); const b = await body(req);

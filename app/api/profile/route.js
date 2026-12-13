@@ -2,7 +2,7 @@ import { update } from '@/lib/db';
 import { requireUser, verifyPassword, hashPassword, publicUser, startSession } from '@/lib/auth';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body, str } from '@/lib/api';
-const AVATARS = new Set(Array.from({ length: 8 }, (_, i) => `/media/avatars/avatar-${i + 1}.jpeg`));
+import { PROFILE_AVATARS } from '@/lib/profile-avatars';
 export const PUT = handle(async req => {
   const u = await requireUser(); const b = await body(req);
   if (b.newPassword !== undefined) {
@@ -13,7 +13,7 @@ export const PUT = handle(async req => {
     return ok({ user: publicUser(nu) });
   }
   const patch = {};
-  if ('avatar' in b) { if (typeof b.avatar !== 'string' || !AVATARS.has(b.avatar)) return fail('Pilih foto profil yang tersedia.'); patch.avatar = b.avatar; }
+  if ('avatar' in b) { if (!PROFILE_AVATARS.includes(b.avatar)) return fail('Pilih foto profil yang tersedia.'); patch.avatar = b.avatar; }
   if ('username' in b) { patch.username = str(b.username, 40); if (!patch.username) return fail('Username wajib diisi'); }
   if ('email' in b) { patch.email = String(b.email || '').replace(/\s+/g, '').toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch.email)) return fail('Format email tidak valid'); }
   if ('phone' in b) { patch.phone = str(b.phone, 16); if (patch.phone && !/^0\d{9,13}$/.test(patch.phone)) return fail('Nomor WhatsApp harus diawali 0 dan 10–14 digit'); }
