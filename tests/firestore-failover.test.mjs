@@ -246,6 +246,22 @@ test('manual Firebase process refuses an unsynced fallback when primary quota is
   assert.equal(result.projects.find(store => store.role === 'fallback').active, true);
 });
 
+test('manual Firebase process restores synchronized replica markers after a fresh adapter starts', async () => {
+  const primary = new FakeStore(), fallback = new FakeStore();
+  primary.data.set('site/meta', { value: 1 });
+  primary.data.set('products/p1', { id: 'p1', title: 'Canonical snapshot', createdAt: 1 });
+  const firstProcess = firestoreAdapter(async () => primary, async () => fallback);
+  await firstProcess.load();
+
+  primary.denyReads = true;
+  const restartedProcess = firestoreAdapter(async () => primary, async () => fallback);
+  const result = await restartedProcess.processFirebase();
+
+  assert.equal(result.outcome, 'primary-quota');
+  assert.equal(fallback.data.get('products/p1').title, 'Canonical snapshot');
+  assert.equal(result.projects.find(store => store.role === 'fallback').active, true);
+});
+
 test('concurrent adapter instances cannot split replica writes', async () => {
   const primary = new FakeStore(), fallback = new FakeStore();
   primary.data.set('site/meta', { value: 1 });
