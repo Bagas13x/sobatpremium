@@ -17,6 +17,20 @@ export const POST = handle(async (req, ctx) => {
   if (result === 'missing-parent') return fail('Komentar yang dibalas tidak ditemukan', 404);
   return ok({});
 });
+export const PUT = handle(async (req, ctx) => {
+  const u = await requireUser(); const { id } = await ctx.params; const b = await body(req);
+  if (u.role !== 'admin') return fail('Khusus admin', 403);
+  const commentId = str(b.commentId, 100);
+  if (!commentId) return fail('Komentar tidak ditemukan', 404);
+  const done = await update(d => {
+    const comment = d.comments.find(c => c.id === commentId && c.tid === id);
+    if (!comment) return false;
+    comment.pinned = !!b.pinned;
+    logAct(d, u.id, comment.pinned ? 'Menandai komentar testimoni sebagai sematan' : 'Membatalkan sematan komentar testimoni');
+    return true;
+  });
+  return done ? ok({}) : fail('Komentar tidak ditemukan', 404);
+});
 export const DELETE = handle(async (req, ctx) => {
   const u = await requireUser(); const { id } = await ctx.params; const cid = new URL(req.url).searchParams.get('cid');
   const done = await update(d => {

@@ -10,7 +10,14 @@ export default async function Page({ searchParams }) {
   const u = await currentUser(); if (!u) redirect('/login?next=/profil');
   const d = (await db());
   const returnTo = !u.phone ? safeReturn((await searchParams)?.next) : '';
-  return <ProfileClient user={publicUser(u)} wa={d.settings.waAdmin} returnTo={returnTo}>
+  const adminTestimonials = u.role === 'admin' ? d.testimonials.map(t => ({
+    id: t.id,
+    name: d.users.find(x => x.id === t.userId)?.username || t.name || 'Pengguna',
+    comments: d.comments.filter(c => c.tid === t.id).map(c => ({
+      id: c.id, text: c.text, name: c.name || d.users.find(x => x.id === c.userId)?.username || 'Pengguna', pinned: !!c.pinned
+    }))
+  })).filter(t => t.comments.length) : [];
+  return <ProfileClient user={publicUser(u)} wa={d.settings.waAdmin} returnTo={returnTo} avatarCatalog={d.avatarCatalog || []} adminTestimonials={adminTestimonials}>
     <StreakCard streak={streakOf(structuredClone(u))} loggedIn target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers.filter(v => v.ownerId === u.id)} />
   </ProfileClient>;
 }

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { update } from '@/lib/db';
+import { db, update } from '@/lib/db';
 import { requireAdmin, hashPassword } from '@/lib/auth';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
@@ -7,7 +7,11 @@ import { PROFILE_AVATARS } from '@/lib/profile-avatars';
 export const PUT = handle(async (req, ctx) => {
   const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
   if (b.action === 'resetPassword' && id === a.id) return fail('Gunakan halaman profil untuk mengganti password akun admin sendiri.');
-  if (b.action === 'avatar' && b.src !== undefined && !PROFILE_AVATARS.includes(b.src)) return fail('Pilih foto profil yang tersedia.');
+  if (b.action === 'avatar' && b.src !== undefined) {
+    const d = await db();
+    const allowed = [...PROFILE_AVATARS, ...(d.avatarCatalog || [])];
+    if (!allowed.includes(b.src)) return fail('Pilih foto profil yang tersedia.');
+  }
   const r = await update(d => {
     const u = d.users.find(x => x.id === id); if (!u) return { err: 'User tidak ditemukan' };
     if (b.action === 'role') {

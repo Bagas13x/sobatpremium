@@ -24,6 +24,10 @@ export const PUT = handle(async req => {
   if ('phone' in b) { patch.phone = str(b.phone, 16); if (patch.phone && !/^0\d{9,13}$/.test(patch.phone)) return fail('Nomor WhatsApp harus diawali 0 dan 10–14 digit'); }
   const r = await update(d => {
     if (patch.email && d.users.some(x => x.id !== u.id && x.email.toLowerCase() === patch.email)) return 'dup';
+    if (u.role === 'admin' && patch.avatar && /^\/api\/media\/[\w-]+\.(jpg|png|webp|gif)$/i.test(patch.avatar)) {
+      d.avatarCatalog ||= [];
+      d.avatarCatalog = [patch.avatar, ...d.avatarCatalog.filter(src => src !== patch.avatar)].slice(0, 24);
+    }
     const x = d.users.find(q => q.id === u.id); Object.assign(x, patch); logAct(d, u.id, 'avatar' in patch ? 'Mengganti foto profil' : 'Memperbarui profil'); return x;
   });
   if (r === 'dup') return fail('Email sudah dipakai akun lain');

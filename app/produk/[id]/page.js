@@ -36,7 +36,6 @@ export default async function Page({ params }) {
       </div>
       {testi.length > 0 && <section className="section" style={{ paddingBottom: 0 }}><Split className="h2" text="Testimoni produk ini" style={{ marginBottom: 24 }} /><div className="grid-testi">{testi.map(t => <TestiCard key={t.id} t={pubT(d, t)} me={u?.id} />)}</div></section>}
       {rel.length > 0 && <section className="section"><Split className="h2" text="Produk serupa" style={{ marginBottom: 24 }} /><div className="grid-p3">{rel.map(x => <ProductCard key={x.id} p={{ ...x, stock: availableStock(d, x) }} />)}</div></section>}
-      <div style={{ textAlign: 'center', padding: '40px 0' }}><img src="/media/logo.webp" alt="Sobat Premium" style={{ width: 'min(320px,60%)', margin: '0 auto' }} /><Link href="/privasi" style={{ textDecoration: 'underline', color: 'var(--muted)', display: 'inline-block', marginTop: 24 }}>Kebijakan Privasi &amp; Sertifikasi Layanan</Link></div>
     </div>
   );
 }

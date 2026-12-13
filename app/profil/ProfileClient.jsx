@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IArrow, IEdit, IX } from '@/components/Icons';
 import { api, toast, confirmBox, refreshMe, waLink, uploadFile } from '@/lib/client';
-import { PROFILE_AVATARS } from '@/lib/profile-avatars';
-export default function ProfileClient({ user, wa, children, returnTo = '' }) {
+import { allProfileAvatars, PROFILE_AVATARS } from '@/lib/profile-avatars';
+export default function ProfileClient({ user, wa, children, returnTo = '', avatarCatalog = [], adminTestimonials = [] }) {
   const router = useRouter();
   const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
   const [avatar, setAvatar] = useState(user.avatar || PROFILE_AVATARS[0]);
   const [avatarBusy, setAvatarBusy] = useState(false), [avatarPicker, setAvatarPicker] = useState(false), [avatarClosing, setAvatarClosing] = useState(false);
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '' });
+  const [pinBusy, setPinBusy] = useState('');
+  const avatars = allProfileAvatars(avatarCatalog);
   useEffect(() => {
     if (!avatarPicker) return;
     const onKey = e => { if (e.key === 'Escape' && !avatarBusy && !avatarClosing) setAvatarClosing(true); };
@@ -31,7 +33,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
     if (!file.type.startsWith('image/')) return toast('Pilih file foto.', 'err');
     setAvatarBusy(true);
     try {
-      const media = await uploadFile(file);
+      const media = await uploadFile(file, 800);
       if (media?.type !== 'image') throw new Error('Pilih file foto.');
       await api('/api/profile', { method: 'PUT', body: { avatar: media.src } });
       setAvatar(media.src); setAvatarClosing(true); await refreshMe(); router.refresh(); toast('Foto profil diperbarui', 'ok');
@@ -39,6 +41,15 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
     finally { setAvatarBusy(false); }
   };
   const logout = async () => { if (!await confirmBox('Yakin mau keluar dari akun?', 'Keluar', false)) return; await api('/api/auth/logout', { method: 'POST' }); await refreshMe(); toast('Sampai jumpa lagi'); router.push('/'); router.refresh(); };
+  const togglePin = async (testimonialId, commentId, pinned) => {
+    setPinBusy(commentId);
+    try {
+      await api(`/api/testimonials/${testimonialId}/comments`, { method: 'PUT', body: { commentId, pinned: !pinned } });
+      toast(pinned ? 'Sematan komentar dibatalkan' : 'Komentar disematkan', 'ok');
+      router.refresh();
+    } catch (er) { toast(er.message, 'err'); }
+    finally { setPinBusy(''); }
+  };
   const set = k => e => setF(x => ({ ...x, [k]: e.target.value }));
   return (
     <div className="narrow">
@@ -63,8 +74,18 @@ export default function ProfileClient({ user, wa, children, returnTo = '' }) {
         <p className="muted" style={{ fontSize: 15, marginTop: 14 }}>Butuh bantuan masuk? Hubungi <a href={waLink(wa, `Halo admin, saya ${user.username} (${user.email}) lupa password akun Sobat Premium.`)} target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>admin lewat WhatsApp</a>.</p>
       </div>
       <div style={{ marginTop: 18 }}>{children}</div>
+      {user.role === 'admin' && <div className="panel" style={{ marginTop: 18 }}>
+        <h3 className="h3" style={{ marginBottom: 12 }}>Sematkan komentar testimoni</h3>
+        {adminTestimonials.length ? <div className="form-stack">{adminTestimonials.map(testimonial => <div key={testimonial.id} style={{ border: '1px solid var(--line)', borderRadius: 16, padding: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', marginBottom: 8 }}><b>{testimonial.name}</b><Link className="link-blue" href={`/testimoni/${testimonial.id}`} target="_blank">Buka testimoni</Link></div>
+          <div className="form-stack" style={{ gap: 8 }}>{testimonial.comments.map(comment => <div key={comment.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start', background: comment.pinned ? 'var(--blue-l)' : '#fff', borderRadius: 12, padding: '9px 10px' }}>
+            <div style={{ minWidth: 0 }}><b style={{ fontSize: 13 }}>{comment.name}</b><p style={{ fontSize: 14, marginTop: 3 }}>{comment.text}</p></div>
+            <button type="button" className={'btn btn-xs ' + (comment.pinned ? 'btn-soft' : 'btn-blue')} disabled={pinBusy === comment.id} onClick={() => togglePin(testimonial.id, comment.id, comment.pinned)}>{pinBusy === comment.id ? '...' : comment.pinned ? 'Batal semat' : 'Sematkan'}</button>
+          </div>)}</div>
+        </div>)}</div> : <p className="muted">Belum ada komentar testimoni untuk disematkan.</p>}
+      </div>}
       <button className="btn btn-ghost btn-xl btn-block" style={{ margin: '14px 0 40px' }} onClick={logout}>Keluar</button>
-      {avatarPicker && <div className={'modal-wrap avatar-picker-wrap' + (avatarClosing ? ' closing' : '')} onMouseDown={e => e.target === e.currentTarget && !avatarBusy && !avatarClosing && setAvatarClosing(true)}><section className="modal avatar-picker" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" data-lenis-prevent><div className="modal-head"><h3 id="avatar-picker-title">Pilih foto profil</h3><button type="button" className="modal-x" onClick={() => !avatarBusy && !avatarClosing && setAvatarClosing(true)} aria-label="Tutup"><IX /></button></div><div className="modal-body"><div className="avatar-options avatar-picker-options">{PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => saveAvatar(src)} disabled={avatarBusy || avatar === src} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}</div>{user.role === 'admin' && <label className={'btn btn-soft btn-sm profile-avatar-upload' + (avatarBusy ? ' disabled' : '')}><IEdit size={16} /> Unggah foto<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={avatarBusy || avatarClosing} onChange={uploadAvatar} /></label>}</div></section></div>}
+      {avatarPicker && <div className={'modal-wrap avatar-picker-wrap' + (avatarClosing ? ' closing' : '')} onMouseDown={e => e.target === e.currentTarget && !avatarBusy && !avatarClosing && setAvatarClosing(true)}><section className="modal avatar-picker" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" data-lenis-prevent><div className="modal-head"><h3 id="avatar-picker-title">Pilih foto profil</h3><button type="button" className="modal-x" onClick={() => !avatarBusy && !avatarClosing && setAvatarClosing(true)} aria-label="Tutup"><IX /></button></div><div className="modal-body"><div className="avatar-options avatar-picker-options">{avatars.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => saveAvatar(src)} disabled={avatarBusy || avatar === src} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}</div>{user.role === 'admin' && <label className={'btn btn-soft btn-sm profile-avatar-upload' + (avatarBusy ? ' disabled' : '')}><IEdit size={16} /> Unggah foto<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={avatarBusy || avatarClosing} onChange={uploadAvatar} /></label>}</div></section></div>}
     </div>
   );
 }

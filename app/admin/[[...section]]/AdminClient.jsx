@@ -7,7 +7,7 @@ import RichEditor from '@/components/RichEditor';
 import { CrudSection, MediaField, Modal } from './AdminUI';
 import { api, toast, confirmBox, waLink } from '@/lib/client';
 import { rp, fmtDT, fmtD, STATUS, plain } from '@/lib/format';
-import { PROFILE_AVATARS } from '@/lib/profile-avatars';
+import { allProfileAvatars, PROFILE_AVATARS } from '@/lib/profile-avatars';
 import { availableStock } from '@/lib/auto-stock';
 
 const SIDE = [['dashboard', 'Dashboard', 'Statistik & order'], ['user', 'User', 'Lihat data user & aktivitas'], ['order', 'Order', 'Status pesanan user'], ['produk', 'Produk', 'CRUD produk'], ['stok', 'Stok Otomatis', 'Kelola stok teks per produk'], ['informasi', 'Sobat News', 'Kelola kartu Sobat News'], ['logo', 'Logo Komoditas', 'Foto/logo marquee beranda'], ['voucher', 'Voucher', 'CRUD voucher diskon'], ['footer', 'Footer Link', 'CRUD link footer'], ['menu', 'Menu Navigasi', 'Menu hamburger & submenu'], ['testimoni', 'Testimoni', 'Moderasi, reaksi & komentar'], ['privasi', 'Kebijakan Privasi', 'Atur konten halaman privasi'], ['foto', 'Foto Profil', 'Kelola foto profil user'], ['homepage', 'Homepage', 'Koin hero & popup iklan'], ['pembayaran', 'Pembayaran', 'KiPay, WhatsApp & Telegram'], ['preview', 'Preview', 'Lihat hasil realtime']];
@@ -196,6 +196,7 @@ function AutoStock({ d, head, reload }) {
 function Photos({ d, head, reload }) {
   const [busy, setBusy] = useState('');
   const [selected, setSelected] = useState({});
+  const avatars = allProfileAvatars(d.avatarCatalog || []);
   const save = async u => {
     const src = selected[u.id] || u.avatar || PROFILE_AVATARS[0];
     setBusy(u.id);
@@ -209,7 +210,7 @@ function Photos({ d, head, reload }) {
     const current = u.avatar || PROFILE_AVATARS[0];
     const avatar = selected[u.id] || current;
     return <div key={u.id} className="card" style={{ padding: 18, alignItems: 'center', textAlign: 'center', gap: 10 }}><img src={avatar} alt={`Foto profil ${u.username}`} style={{ width: 110, height: 110, borderRadius: 30, objectFit: 'cover', background: 'var(--teal)' }} /><b>{u.username}</b><span className="muted" style={{ fontSize: 13 }}>{u.email}</span><div className="avatar-options" style={{ width: '100%', gap: 4 }} aria-label={`Pilih foto profil ${u.username}`}>
-      {PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => setSelected(x => ({ ...x, [u.id]: src }))} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}
+      {avatars.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => setSelected(x => ({ ...x, [u.id]: src }))} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}
     </div><button className="btn btn-blue btn-xs" disabled={!!busy || avatar === u.avatar} onClick={() => save(u)}>{busy === u.id ? 'Menyimpan...' : 'Simpan foto'}</button></div>;
   })}</div></>;
 }
