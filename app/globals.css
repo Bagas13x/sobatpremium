@@ -417,6 +417,9 @@ main{min-height:70vh}
 .avatar-options.avatar-picker-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .avatar-picker-options .avatar-option{padding:4px;border-radius:16px}
 .avatar-picker-options .avatar-option img{border-radius:11px}
+.profile-avatar-upload{position:relative;width:100%;margin-top:14px;cursor:pointer}
+.profile-avatar-upload.disabled{opacity:.55;cursor:not-allowed}
+.profile-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .avatar-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .avatar-option{padding:3px;aspect-ratio:1;border:2px solid transparent;border-radius:12px;background:#fff;cursor:pointer}
 .avatar-option.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}

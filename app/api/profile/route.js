@@ -13,7 +13,12 @@ export const PUT = handle(async req => {
     return ok({ user: publicUser(nu) });
   }
   const patch = {};
-  if ('avatar' in b) { if (!PROFILE_AVATARS.includes(b.avatar)) return fail('Pilih foto profil yang tersedia.'); patch.avatar = b.avatar; }
+  if ('avatar' in b) {
+    const avatar = str(b.avatar, 200);
+    const uploadedImage = /^\/api\/media\/[\w-]+\.(jpg|png|webp|gif)$/.test(avatar);
+    if (!PROFILE_AVATARS.includes(avatar) && (u.role !== 'admin' || !uploadedImage)) return fail('Pilih foto profil yang tersedia.');
+    patch.avatar = avatar;
+  }
   if ('username' in b) { patch.username = str(b.username, 40); if (!patch.username) return fail('Username wajib diisi'); }
   if ('email' in b) { patch.email = String(b.email || '').replace(/\s+/g, '').toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch.email)) return fail('Format email tidak valid'); }
   if ('phone' in b) { patch.phone = str(b.phone, 16); if (patch.phone && !/^0\d{9,13}$/.test(patch.phone)) return fail('Nomor WhatsApp harus diawali 0 dan 10–14 digit'); }

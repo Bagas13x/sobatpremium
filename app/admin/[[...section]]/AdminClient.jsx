@@ -197,7 +197,7 @@ function Photos({ d, head, reload }) {
   const [busy, setBusy] = useState('');
   const [selected, setSelected] = useState({});
   const save = async u => {
-    const src = selected[u.id] || (PROFILE_AVATARS.includes(u.avatar) ? u.avatar : PROFILE_AVATARS[0]);
+    const src = selected[u.id] || u.avatar || PROFILE_AVATARS[0];
     setBusy(u.id);
     try {
       await api(`/api/admin/users/${u.id}`, { method: 'PUT', body: { action: 'avatar', src } });
@@ -206,7 +206,7 @@ function Photos({ d, head, reload }) {
     finally { setBusy(''); }
   };
   return <>{head('Foto Profil')}<div className="grid-all">{d.users.map(u => {
-    const current = PROFILE_AVATARS.includes(u.avatar) ? u.avatar : PROFILE_AVATARS[0];
+    const current = u.avatar || PROFILE_AVATARS[0];
     const avatar = selected[u.id] || current;
     return <div key={u.id} className="card" style={{ padding: 18, alignItems: 'center', textAlign: 'center', gap: 10 }}><img src={avatar} alt={`Foto profil ${u.username}`} style={{ width: 110, height: 110, borderRadius: 30, objectFit: 'cover', background: 'var(--teal)' }} /><b>{u.username}</b><span className="muted" style={{ fontSize: 13 }}>{u.email}</span><div className="avatar-options" style={{ width: '100%', gap: 4 }} aria-label={`Pilih foto profil ${u.username}`}>
       {PROFILE_AVATARS.map((src, i) => <button key={src} type="button" className={'avatar-option' + (avatar === src ? ' selected' : '')} onClick={() => setSelected(x => ({ ...x, [u.id]: src }))} aria-label={`Pilih foto profil ${i + 1}`} aria-pressed={avatar === src}><img src={src} alt="" /></button>)}

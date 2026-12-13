@@ -54,7 +54,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
               <div className="bar-right">
                 <Link href="/troli" className="icon-btn" aria-label="Troli"><ICart /><span className={'badge' + (n ? '' : ' hide')} data-cart-badge>{n}</span></Link>
                 {me ? (me.role === 'admin'
-                  ? <Link href="/admin" className="profile-gate" aria-label="Dashboard Admin" title="Dashboard Admin"><img className="avatar" src="/media/logo.webp" alt="" /><span><IArrow /></span></Link>
+                  ? <Link href="/admin" className="profile-gate" aria-label="Dashboard Admin" title="Dashboard Admin"><img className="avatar" src={me.avatar || '/media/logo.webp'} alt="" /><span><IArrow /></span></Link>
                   : <Link href="/profil" aria-label="Profil"><img className="avatar" src="/media/logo.webp" alt="" /></Link>)
                   : <Link href="/login" className="btn btn-ghost btn-sm">Masuk</Link>}
               </div>
