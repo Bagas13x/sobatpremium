@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api, toast } from '@/lib/client';
+import { mediaDisplaySrc } from '@/lib/media-url';
 
 const GLYPHS = {
   flame: <path d="M12 2.8c1 3.2-.3 4.7-2 6.4-1.3 1.3-2.7 2.6-2.7 5.2a4.7 4.7 0 0 0 9.4 0c0-1.8-.8-3.1-2-4.4.1 2.1-.7 3-1.5 3.5.2-3.7-1.4-7.4-4.1-10.7-.1 2.4-.7 4.1-2.2 5.8C5.4 10.4 4 12.2 4 15a8 8 0 0 0 16 0c0-4.5-3-8.3-8-12.2Z" />,
@@ -59,7 +60,7 @@ export function BadgeMark({ badge, locked = false, compact = false, href, tabInd
     <span ref={tooltip} className="honor-badge-tooltip" id={tooltipId} role="tooltip" aria-hidden={!position} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}>{fullTooltip ? description : shortDescription}</span>,
     document.body
   ) : null;
-  const content = badge.media?.src ? <img className="honor-badge-photo honor-badge-visual" src={badge.media.src} alt="" referrerPolicy="no-referrer" /> : <svg className="honor-badge-visual" viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>;
+  const content = badge.media?.src ? <img className="honor-badge-photo honor-badge-visual" src={mediaDisplaySrc(badge.media.src)} alt="" referrerPolicy="no-referrer" /> : <svg className="honor-badge-visual" viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>;
   const labelNode = <span className="honor-badge-label" aria-hidden="true"><span className="honor-badge-label-track"><span>{label}</span><span>{label}</span></span></span>;
   const triggerProps = { ref: trigger, tabIndex, className: `honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}${iconOnly ? ' icon-only' : ''}`, 'data-motion': motion, 'aria-label': `${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`, 'aria-expanded': open, 'aria-describedby': open ? tooltipId : undefined, onKeyDown: event => { if (event.key === 'Escape') setOpen(false); } };
   return <span ref={wrap} className="honor-badge-wrap" data-open={open} aria-hidden={ariaHidden || undefined} style={{ '--badge-color': badge.color, '--badge-label-width': `${Math.min(112, Math.max(32, label.length * 6))}px` }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!wrap.current?.contains(document.activeElement)) setOpen(false); }} onFocusCapture={() => setOpen(true)} onBlurCapture={event => { if (!event.currentTarget.matches(':hover')) setOpen(false); }}>

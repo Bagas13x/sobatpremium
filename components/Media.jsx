@@ -1,3 +1,5 @@
+import { mediaDisplaySrc } from '@/lib/media-url';
+
 // Media aman untuk server & client: video loop, gambar, atau sampul inisial.
 const PALS = [['#3A55C4', '#F8D34A', '#fff'], ['#F2A7CF', '#27406B', '#141824'], ['#27406B', '#F2A7CF', '#fff'], ['#F8D34A', '#3A55C4', '#141824'], ['#D9452B', '#fff', '#fff'], ['#4295B0', '#F8D34A', '#fff']];
 const hashStr = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -14,9 +16,9 @@ export function Cover({ title = 'SP', className = '' }) {
 }
 export default function Media({ m, title = '', className = '', contain }) {
   const style = contain ? { objectFit: 'contain' } : undefined;
-  if (m?.src && m.type === 'video') return <video className={className} src={m.src} autoPlay muted loop playsInline preload="metadata" style={style} />;
-  if (Array.isArray(m?.photos) && m.photos.length > 1) return <div className={`media-gallery ${className}`.trim()}>{m.photos.slice(0, 2).map((src, i) => <img key={src} src={src} alt={title ? `${title} ${i + 1}` : ''} loading="lazy" referrerPolicy="no-referrer" style={style} />)}</div>;
+  if (m?.src && m.type === 'video') return <video className={className} src={mediaDisplaySrc(m.src)} autoPlay muted loop playsInline preload="metadata" style={style} />;
+  if (Array.isArray(m?.photos) && m.photos.length > 1) return <div className={`media-gallery ${className}`.trim()}>{m.photos.slice(0, 2).map((src, i) => <img key={src} src={mediaDisplaySrc(src)} alt={title ? `${title} ${i + 1}` : ''} loading="lazy" referrerPolicy="no-referrer" style={style} />)}</div>;
   // eslint-disable-next-line @next/next/no-img-element
-  if (m?.src) return <img className={className} src={m.src} alt={title} loading="lazy" referrerPolicy="no-referrer" style={style} />;
+  if (m?.src) return <img className={className} src={mediaDisplaySrc(m.src)} alt={title} loading="lazy" referrerPolicy="no-referrer" style={style} />;
   return <Cover title={title} className={className} />;
 }

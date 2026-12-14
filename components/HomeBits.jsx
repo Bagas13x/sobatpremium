@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ILeft, IRight } from './Icons';
 import Media from './Media';
 import { modal } from '@/lib/client';
+import { mediaDisplaySrc } from '@/lib/media-url';
 
 export function PromoBar({ promos }) {
   const [i, setI] = useState(0);
@@ -33,7 +34,8 @@ export function Popup({ p }) {
     if (!p?.active) return; let seen = null; try { seen = sessionStorage.getItem('sp_popup'); sessionStorage.setItem('sp_popup', '1'); } catch { }
     if (seen) return;
     const t = setTimeout(() => {
-      const mediaHtml = p.media?.src ? (p.media.type === 'video' ? `<video src="${p.media.src}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${p.media.src}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">`) : '';
+      const mediaSrc = mediaDisplaySrc(p.media?.src);
+      const mediaHtml = mediaSrc ? (p.media.type === 'video' ? `<video src="${mediaSrc}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${mediaSrc}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">`) : '';
       const m = modal({ title: p.title, html: `${mediaHtml ? `<div style="border-radius:22px;overflow:hidden;margin-bottom:14px;aspect-ratio:16/10">${mediaHtml}</div>` : ''}<p style="font-size:16px"></p><a class="btn btn-blue btn-block" style="margin-top:16px" href="#" data-go></a>` });
       m.body.querySelector('p').textContent = p.text; const a = m.body.querySelector('[data-go]'); a.textContent = p.button || 'Lihat';
       a.onclick = e => { e.preventDefault(); m.close(); window.location.href = p.link || '/produk'; };

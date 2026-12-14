@@ -14,6 +14,7 @@ import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
 import { availableStock } from '@/lib/auto-stock';
 import { getUserBadges } from '@/lib/badges';
 import BadgeTicker from '@/components/BadgeTicker';
+import { mediaDisplaySrc } from '@/lib/media-url';
 
 export const dynamic = 'force-dynamic';
 const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
@@ -48,7 +49,7 @@ export default async function Home() {
               <Split as="div" className="sub-red" text={h.red} />
               <p className="tagline">{h.tagline}</p>
               <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Cari layanan favoritmu <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Lihat Testimoni Sobat</Link></div>
-              {paymentMarks.length > 0 && <div className="hero-meta"><div className="hero-payment-marks" aria-label="Logo pembayaran">{paymentMarks.map(mark => <span className="hero-payment-mark" key={mark.id} title={mark.name || 'Metode pembayaran'} style={{ '--payment-mark-width': `${mark.width || 132}px` }}><img src={mark.media.src} alt={mark.name || 'Metode pembayaran'} referrerPolicy="no-referrer" /></span>)}</div></div>}
+              {paymentMarks.length > 0 && <div className="hero-meta"><div className="hero-payment-marks" aria-label="Logo pembayaran">{paymentMarks.map(mark => <span className="hero-payment-mark" key={mark.id} title={mark.name || 'Metode pembayaran'} style={{ '--payment-mark-width': `${mark.width || 132}px` }}><img src={mediaDisplaySrc(mark.media.src)} alt={mark.name || 'Metode pembayaran'} referrerPolicy="no-referrer" /></span>)}</div></div>}
             </div>
             <HeroCoin coin={h.coin} hero={hero && { id: hero.id, title: hero.title, price: hero.price, duration: hero.duration, media: hero.media }} />
           </div>
@@ -69,7 +70,7 @@ export default async function Home() {
 
       {(logos.length > 0 || badgeProgress.length > 0) && <div className="mq" aria-label="Logo dan badge Sobat">
         {logos.length > 0 && <div className="mq-row">{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
-          <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={l.media.src} alt={l.name} loading="lazy" referrerPolicy="no-referrer" /></span><span className="lbl">{l.name}</span></Link>
+          <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={mediaDisplaySrc(l.media.src)} alt={l.name} loading="lazy" referrerPolicy="no-referrer" /></span><span className="lbl">{l.name}</span></Link>
           <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>}
         <BadgeTicker badges={badgeProgress} userId={u?.id} />
       </div>}
