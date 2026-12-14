@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { supabaseAdapter, supabaseSelected } from '../lib/store/supabase.js';
+import { supabaseAdapter, supabaseSelected, supabaseUnavailableData } from '../lib/store/supabase.js';
 import { firestoreEnabled } from '../lib/store/firestore.js';
 
 function fakeSupabase() {
@@ -112,4 +112,15 @@ test('Firebase credentials do not activate Firestore when Supabase is configured
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
+});
+
+test('Supabase outage fallback never exposes seeded or legacy catalog data', () => {
+  const data = supabaseUnavailableData();
+  assert.deepEqual(data.products, []);
+  assert.deepEqual(data.users, []);
+  assert.deepEqual(data.badges, []);
+  assert.deepEqual(data.infos, []);
+  assert.deepEqual(data.testimonials, []);
+  assert.equal(data.home.popup.active, false);
+  assert.equal(data.privacy, '');
 });
