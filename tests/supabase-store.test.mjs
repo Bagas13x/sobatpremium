@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { supabaseAdapter, supabaseSelected } from '../lib/store/supabase.js';
+import { firestoreEnabled } from '../lib/store/firestore.js';
 
 function fakeSupabase() {
   let state = null;
@@ -76,6 +77,35 @@ test('configured Supabase is primary by default but explicit stores override it'
     assert.equal(supabaseSelected(), false);
   } finally {
     for (const [key, value] of Object.entries({ DATA_STORE: previous.store, SUPABASE_URL: previous.url, SUPABASE_SERVICE_ROLE_KEY: previous.key })) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test('Firebase credentials do not activate Firestore when Supabase is selected', () => {
+  const previous = {
+    store: process.env.DATA_STORE,
+    url: process.env.SUPABASE_URL,
+    key: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    firebase: process.env.FIREBASE_SERVICE_ACCOUNT_FILE
+  };
+  try {
+    process.env.DATA_STORE = 'supabase';
+    process.env.SUPABASE_URL = 'https://project.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
+    process.env.FIREBASE_SERVICE_ACCOUNT_FILE = '/unused/service-account.json';
+    assert.equal(firestoreEnabled(), false);
+    delete process.env.DATA_STORE;
+    assert.equal(firestoreEnabled(), false);
+    process.env.DATA_STORE = 'firestore';
+    assert.equal(firestoreEnabled(), true);
+  } finally {
+    for (const [key, value] of Object.entries({
+      DATA_STORE: previous.store,
+      SUPABASE_URL: previous.url,
+      SUPABASE_SERVICE_ROLE_KEY: previous.key,
+      FIREBASE_SERVICE_ACCOUNT_FILE: previous.firebase
+    })) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
