@@ -22,7 +22,7 @@ export default function Footer({ links = [], storeName, settings = {} }) {
     <footer className="site" id="footer">
       <div className="wrap">
         <div className="foot-grid">
-          <div><img src="/app-icon-192.jpg" alt="" loading="lazy" decoding="async" style={{ width: 84, height: 84, borderRadius: 24, objectFit: 'cover' }} />
+          <div><img src="/media/logo.webp" alt="" loading="lazy" decoding="async" style={{ width: 84, height: 84, borderRadius: 24, objectFit: 'cover' }} />
             <p style={{ marginTop: 14, maxWidth: 300, opacity: .9 }}><FooterText text={description} url={settings.footerDescriptionUrl} /></p>
             <span style={{ marginTop: 10, display: 'inline-block' }}><FooterText text={privacyLabel} url={settings.footerPrivacyUrl ?? '/privasi'} /></span></div>
           {Object.entries(groups).map(([g, ls]) => <div key={g}><h4>{g}</h4>{ls.map(l => /^https?:/.test(l.url) ? <a key={l.id} href={l.url} target="_blank" rel="noopener">{l.label}</a> : <Link key={l.id} href={l.url}>{l.label}</Link>)}</div>)}

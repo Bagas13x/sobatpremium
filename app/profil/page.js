@@ -5,7 +5,7 @@ import { streakOf } from '@/lib/orders';
 import StreakCard from '@/components/StreakCard';
 import ProfileClient from './ProfileClient';
 export const metadata = { title: 'Profil' };
-const safeReturn = value => typeof value === 'string' && /^\/[a-z]/i.test(value) && !value.startsWith('//') && !/^\/(login|daftar|profil)(?:\/|\?|$)/.test(value) ? value : '';
+const safeReturn = value => typeof value === 'string' && /^\/[a-z]/i.test(value) && !value.startsWith('//') && !/^\/(login|daftar)(?:\/|\?|$)/.test(value) && (!/^\/profil(?:\/|\?|$)/.test(value) || /^\/profil\/pencapaian(?:[/?#]|$)/.test(value)) ? value : '';
 export default async function Page({ searchParams }) {
   const u = await currentUser(); if (!u) redirect('/login?next=/profil');
   const d = (await db());

@@ -30,6 +30,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--pink);color:var(--ink)}
+.cloud-fx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.4}
+.cloud-fx__shape{position:absolute;width:clamp(300px,44vw,560px);height:190px;background:radial-gradient(ellipse at 18% 68%,rgba(180,200,246,.8) 0 15%,transparent 55%),radial-gradient(ellipse at 38% 42%,rgba(212,224,255,.92) 0 24%,transparent 60%),radial-gradient(ellipse at 64% 57%,rgba(183,205,250,.76) 0 23%,transparent 61%),radial-gradient(ellipse at 82% 72%,rgba(218,229,255,.9) 0 15%,transparent 52%)}
+.cloud-fx__shape-a{top:12%;left:-150px}
+.cloud-fx__shape-b{right:-170px;bottom:15%;transform:scale(.82)}
 .wrap{width:min(1240px,100% - 40px);margin-inline:auto}
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -679,10 +683,14 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-110px);opacity:0}}
 .streak h3{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.05}
 .streak-days{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.sday{width:40px;height:48px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;position:relative}
-.sday svg{width:24px;height:28px}
-.sday.on{background:var(--blue-l);border-color:var(--blue-l)}
+.sday{width:40px;height:48px;border-radius:14px;background:transparent;border:0;display:grid;place-items:center;position:relative;overflow:visible}
+.sday svg{width:24px;height:28px;position:relative;z-index:1;overflow:visible}
+.sday.on{background:transparent}
 .sday.on svg{animation:flick 1.4s ease-in-out infinite}
+.sday.on::before{content:"";position:absolute;z-index:0;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,rgba(255,151,49,.55),rgba(255,96,35,.18) 48%,transparent 74%);filter:blur(4px);animation:day-flame-glow 1.6s ease-in-out infinite}
+.sday.on::after{content:"";position:absolute;z-index:2;top:3px;right:5px;width:4px;height:6px;border-radius:70% 30% 65% 35%;background:#ffd36a;box-shadow:-12px 6px 0 -1px #ff9a37,5px 13px 0 -1px #f26a2e;animation:day-embers 1.8s ease-out infinite}
+@keyframes day-flame-glow{50%{transform:scale(1.28);opacity:.65}}
+@keyframes day-embers{0%,100%{translate:0 2px;opacity:.35}50%{translate:2px -4px;opacity:1}}
 .sday small{position:absolute;bottom:-18px;font-size:10px;color:var(--muted);font-weight:600}
 .streak-meta{display:flex;gap:18px;margin-top:28px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
 .streak-meta b{color:var(--ink);font-size:16px}
@@ -765,13 +773,29 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 @keyframes honor-badge-medal{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes honor-badge-star{0%,100%{transform:rotate(-8deg) scale(.96);filter:brightness(.95)}50%{transform:rotate(8deg) scale(1.08);filter:brightness(1.18)}}
 .honor-badge-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(220px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 10px 24px rgba(20,24,36,.2);font-size:12px;line-height:1.45;text-align:center;overflow-wrap:anywhere;pointer-events:none;animation:honor-badge-tooltip-in .16s ease-out both}
+.honor-badge[href]{text-decoration:none}
+.badge-shelf{padding-block:0 18px}
+.badge-shelf-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.badge-shelf-heading .h3{font-size:22px}
+.badge-ticker{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;touch-action:pan-x;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.badge-ticker::-webkit-scrollbar{display:none}
+.badge-ticker.drag{cursor:grabbing}
+.badge-ticker-track{display:flex;gap:10px;width:max-content;padding:6px 2px 12px;animation:badge-track 46s linear infinite}
+.badge-ticker:hover .badge-ticker-track,.badge-ticker.drag .badge-ticker-track{animation-play-state:paused}
+.badge-ticker-item{display:flex;align-items:center;gap:9px;min-width:190px;padding:9px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 14px rgba(39,64,107,.07)}
+.badge-ticker-item .honor-badge{height:34px;padding-inline:8px}
+.badge-ticker-item .honor-badge svg{width:20px;height:20px}
+.badge-ticker-copy{display:grid;min-width:0;gap:2px}
+.badge-ticker-copy b{font-size:12px;white-space:nowrap}
+.badge-ticker-copy small{color:var(--muted);font-size:10px;white-space:nowrap}
+@keyframes badge-track{to{transform:translateX(-50%)}}
 @keyframes honor-badge-tooltip-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .badge-progress-panel{margin-top:18px}
 .badge-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .badge-progress-heading p{margin-top:3px;font-size:13px}
 .badge-count{padding:6px 10px;border-radius:999px;background:var(--blue-l);color:var(--blue);font-size:12px;white-space:nowrap}
 .badge-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
-.badge-progress-item{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.badge-progress-item{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;scroll-margin-top:100px}
 .badge-progress-item[data-earned=true]{border-color:color-mix(in srgb,var(--badge-color) 36%,white)}
 .badge-progress-copy{flex:1;min-width:0}
 .badge-progress-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -974,7 +998,7 @@ a.btn{text-decoration:none}
 .firebase-process-result[data-state="rejected"]{color:var(--red)}
 @keyframes firebase-pulse{to{opacity:.55;transform:scale(.985)}}
 @media(prefers-reduced-motion:reduce){.firebase-spinner,.firebase-state-dot,.firebase-process-result{animation:none}}
-@media (prefers-reduced-motion:reduce){.mq-row,.coin{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.mq-row,.badge-ticker-track,.coin{animation:none;transition:none}}
 
 /* =====================================================================
    REVISI 4 — header beranda saja, tombol kembali, menu panel melayang
@@ -992,7 +1016,7 @@ body.is-home{padding-top:96px}
 .mnav-ov{position:fixed;inset:0;z-index:120;background:rgba(20,24,36,.16);perspective:1400px}
 .mnav{position:absolute;top:78px;right:max(16px,calc((100vw - 1240px)/2 + 4px));width:min(440px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 100px));overflow:auto;overscroll-behavior:contain;background:var(--navy);color:#fff;border-radius:28px;padding:20px 22px 22px;box-shadow:0 30px 70px -20px rgba(20,24,36,.55),0 0 0 1px rgba(255,255,255,.06) inset;transform-origin:50% 0}
 .mnav-head{display:flex;justify-content:space-between;align-items:center}
-.mnav-logo img{width:92px}
+.mnav-logo img{width:92px;border-radius:16px;object-fit:cover;background:var(--blue-l)}
 .mnav-x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
 .mnav-x:hover{background:rgba(255,255,255,.22)}
 .mnav-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;opacity:.85;margin:14px 0 6px}

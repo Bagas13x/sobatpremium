@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Starburst } from './Icons';
 import { api, toast, refreshMe } from '@/lib/client';
-const safeNext = n => (typeof n === 'string' && /^\/[a-z]/i.test(n) && !/^\/(login|daftar|profil)(?:\/|\?|$)/.test(n) && !n.startsWith('//')) ? n : '';
+const safeNext = n => (typeof n === 'string' && /^\/[a-z]/i.test(n) && !/^\/(login|daftar)(?:\/|\?|$)/.test(n) && (!/^\/profil(?:\/|\?|$)/.test(n) || /^\/profil\/pencapaian(?:[/?#]|$)/.test(n)) && !n.startsWith('//')) ? n : '';
 function Pw({ id, label, auto, value, onChange }) {
   const [show, setShow] = useState(false);
   return <div className="field"><label htmlFor={id}>{label}</label><div style={{ position: 'relative' }}><input className="input" id={id} type={show ? 'text' : 'password'} required autoComplete={auto} autoCapitalize="off" autoCorrect="off" spellCheck={false} minLength={auto === 'new-password' ? 6 : 1} style={{ paddingRight: 90 }} value={value} onChange={e => onChange(e.target.value)} /><button type="button" className="btn btn-soft btn-xs" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }} onClick={() => setShow(!show)}>{show ? 'Tutup' : 'Lihat'}</button></div></div>;

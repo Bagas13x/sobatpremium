@@ -21,7 +21,10 @@ export default function PageFX() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    let anchorFrame = 0;
+    const anchorId = window.location.hash.slice(1);
+    if (anchorId) anchorFrame = requestAnimationFrame(() => document.getElementById(anchorId)?.scrollIntoView({ block: 'start' }));
+    else window.scrollTo(0, 0);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stops = [], ctx = gsap.context(() => {});
     const run = () => {
@@ -52,7 +55,7 @@ export default function PageFX() {
       clearTimeout(mo.t); mo.t = setTimeout(run, 80);
     });
     mo.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
-    return () => { clearTimeout(t); mo.disconnect(); stops.forEach(s => s?.()); ctx.revert(); ScrollTrigger.getAll().forEach(s => s.kill()); document.querySelectorAll('[data-fx]').forEach(e => delete e.dataset.fx); };
+    return () => { cancelAnimationFrame(anchorFrame); clearTimeout(t); mo.disconnect(); stops.forEach(s => s?.()); ctx.revert(); ScrollTrigger.getAll().forEach(s => s.kill()); document.querySelectorAll('[data-fx]').forEach(e => delete e.dataset.fx); };
   }, [path, sp]);
   useEffect(() => {
     // efek hover halus pada kartu (delegasi)

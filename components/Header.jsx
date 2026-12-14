@@ -61,7 +61,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
     if (appInstalled) return toast('Aplikasi sudah terpasang di perangkat ini.', 'ok');
     if (!installPrompt) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      return toast(ios ? 'Di Safari, tekan Bagikan lalu pilih Tambahkan ke Layar Utama.' : 'Buka menu browser dan pilih Install app atau Tambahkan ke layar utama.', '');
+      return toast(ios ? 'Di Safari, tekan Bagikan lalu "Tambah ke Layar Utama" ya, Sobat.' : 'Buka dari HP dulu ya, Sobat.', '');
     }
     try {
       const prompt = installPrompt;
@@ -81,7 +81,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
         <div className="wrap">
           {home ? (
             <div className="bar">
-              <Link href="/" className="brand" aria-label="Beranda Sobat Premium"><video src="/media/hero-logo.mp4" poster="/pwa-512.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /><span className="hide-port">{storeName}</span></Link>
+              <Link href="/" className="brand" aria-label="Beranda Sobat Premium"><img src="/media/logo.webp" alt="" width="44" height="44" /><span className="hide-port">{storeName}</span></Link>
               <div className="bar-right">
                 <Link href="/troli" className="icon-btn" aria-label="Troli"><ICart /><span className={'badge' + (n ? '' : ' hide')} data-cart-badge>{n}</span></Link>
                 {me ? (me.role === 'admin'
@@ -106,7 +106,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
         <div className="mnav-ov" onMouseDown={e => e.target === e.currentTarget && close()}>
           <nav ref={panel} className="mnav" aria-label="Navigasi utama" data-lenis-prevent>
             <div className="mnav-head">
-              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/app-icon-192.jpg" alt="Sobat Premium" /></Link>
+              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/media/logo.webp" alt="Sobat Premium" /></Link>
               <button className="mnav-x" onClick={close} aria-label="Tutup menu"><IX /></button>
             </div>
             <div className="mnav-label"><IGlobe size={18} /><span>{label || storeName}</span></div>

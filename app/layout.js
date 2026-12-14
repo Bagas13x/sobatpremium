@@ -8,6 +8,7 @@ import Gate from '@/components/Gate';
 import FirebaseAnalytics from '@/components/FirebaseAnalytics';
 import PWARegister from '@/components/PWARegister';
 import SiteInteractionGuard from '@/components/SiteInteractionGuard';
+import CloudFX from '@/components/CloudFX';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gochi+Hand&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <CloudFX />
         {readOnly && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
           Website lagi Perbaikan, Buat kamu yang mau order bisa lewat WhatsApp / Saluran (Scroll Paling bawah). Thanks You :3
         </div>}

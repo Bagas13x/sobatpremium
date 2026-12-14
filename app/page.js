@@ -12,6 +12,8 @@ import StreakCard from '@/components/StreakCard';
 import TestiCard from '@/components/TestiCard';
 import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
 import { availableStock } from '@/lib/auto-stock';
+import { getUserBadges } from '@/lib/badges';
+import BadgeTicker from '@/components/BadgeTicker';
 
 export const dynamic = 'force-dynamic';
 const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
@@ -29,6 +31,7 @@ export default async function Home() {
   const paymentMarks = (h.paymentMarks || []).filter(mark => mark.media?.src);
   const row = n => Array.from({ length: Math.max(2, Math.ceil(12 / Math.max(1, logos.length))) * 2 }, () => logos).flat().slice(0, n);
   const streak = u ? streakOf(structuredClone(u)) : null;
+  const badgeProgress = getUserBadges(u || { id: '__guest__' }, d);
   const testis = d.testimonials.filter(t => t.status === 'tampil').slice(0, 3);
   const pv = d.vouchers.reduce((m, v) => (m[v.id] = v, m), {});
   return (
@@ -67,6 +70,7 @@ export default async function Home() {
           <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>)}
       </div>}
 
+      <BadgeTicker badges={badgeProgress} userId={u?.id} />
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><StreakCard streak={streak} loggedIn={!!u} target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers} /></div></section>
 
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
