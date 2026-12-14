@@ -80,7 +80,6 @@ Setelah cutover, aplikasi menulis ke Supabase saja; Firebase tidak menjadi repli
 | Variabel                                 | Fungsi                                                          |
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `SESSION_SECRET`                         | Rahasia cookie login (string acak ≥ 32 karakter)                |
-| `ADMIN_SECTION_PASSWORD`                 | Password tambahan untuk membuka tab User, Badge, Foto Profil, Pembayaran, dan Stok Otomatis; server-only |
 | `KIPAY_API_KEY`                          | Kunci project KiPay live. Pembayaran tidak tersedia jika kosong |
 | `KIPAY_WEBHOOK_SECRET`                   | Rahasia webhook KiPay                                           |
 | `TG_BOT_TOKEN`, `TG_CHAT_ID`             | Bot Telegram dan chat admin untuk status pesanan                |
@@ -107,7 +106,7 @@ Setelah cutover, aplikasi menulis ke Supabase saja; Firebase tidak menjadi repli
 
 URL webhook untuk dashboard KiPay: `https://domain-kamu/api/webhook/kipay`.
 
-Atur `ADMIN_SECTION_PASSWORD` di `.env.local` dan environment hosting/Vercel. Nilainya tidak boleh memakai awalan `NEXT_PUBLIC_` atau dimasukkan ke Git; akses tambahan berlaku 15 menit setelah verifikasi.
+Tab User, Badge, Foto Profil, Pembayaran, dan Stok Otomatis memerlukan password tambahan. Akses tambahan berlaku 15 menit setelah verifikasi.
 
 Setelah `APP_URL` diisi dengan domain HTTPS deployment, jalankan `npm run telegram:webhook` untuk memasang webhook bot. Bot hanya menerima update dari `TG_CHAT_ID`; tombol status dan reply catatan langsung memperbarui order.
 
