@@ -775,8 +775,8 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .honor-badge-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(220px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 10px 24px rgba(20,24,36,.2);font-size:12px;line-height:1.45;text-align:center;overflow-wrap:anywhere;pointer-events:none;animation:honor-badge-tooltip-in .16s ease-out both}
 .honor-badge[href]{text-decoration:none}
 .mq-badge-row{gap:32px;margin-top:12px;padding:12px 0 16px}
-.mq-badge-row .honor-badge.icon-only{width:60px;height:60px;min-width:60px;padding:4px;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--badge-color) 75%,transparent));opacity:1}
-.mq-badge-row .honor-badge.icon-only.locked{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--badge-color) 75%,transparent));opacity:1}
+.mq-badge-row .honor-badge.icon-only{width:60px;height:60px;min-width:60px;padding:4px;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--badge-color) 28%,transparent));opacity:1}
+.mq-badge-row .honor-badge.icon-only.locked{filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--badge-color) 28%,transparent));opacity:1}
 .mq-badge-row .honor-badge.icon-only .honor-badge-visual{width:48px;height:48px;border:0;border-radius:0;overflow:visible}
 .mq-badge-row .honor-badge-wrap{animation:badge-drift 3.2s ease-in-out infinite}
 .mq-badge-row .honor-badge-wrap:nth-child(4n+1){rotate:-6deg}
@@ -788,7 +788,7 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .mq-badge-row .honor-badge-wrap:nth-child(6n+4){animation-delay:-1.65s}
 .mq-badge-row .honor-badge-wrap:nth-child(6n+5){animation-delay:-2.2s}
 .mq-badge-row .honor-badge-wrap:nth-child(6n){animation-delay:-2.75s}
-.mq-badge-row .badge-disc{fill:color-mix(in srgb,var(--badge-color) 18%,white);stroke:var(--badge-color);stroke-width:1.2}
+.mq-badge-row .badge-disc{fill:color-mix(in srgb,var(--badge-color) 11%,white);stroke:none}
 .mq-badge-row .honor-badge[data-motion="star"] .honor-badge-visual{animation:marquee-star-spin 7s linear infinite}
 .mq-badge-row .honor-badge[data-motion="crown"] .honor-badge-visual{animation:marquee-badge-flip 5s ease-in-out infinite}
 .mq-badge-row .honor-badge[data-motion="flame"] .honor-badge-visual{animation:marquee-flame 1.4s ease-in-out infinite}
