@@ -17,19 +17,26 @@ export const POST = handle(async req => {
   }
 
   const email = String(profile.email || '').trim().toLowerCase();
-  if (!email) return fail('Email Google tidak tersedia', 401);
+  const googleSub = String(profile.sub || '');
+  if (!email || !googleSub) return fail('Identitas Google tidak tersedia', 401);
   const user = await update(d => {
-    let item = d.users.find(x => x.email.toLowerCase() === email);
+    let item = d.users.find(x => x.googleSub === googleSub);
+    if (item) return item;
+
+    item = d.users.find(x => x.email.toLowerCase() === email);
     if (!item) {
-      item = { id: sid(), username: String(profile.name || email.split('@')[0]).slice(0, 40), email, phone: '', pass: '', role: 'user', avatar: '/pwa-512.png', googleSub: profile.sub, createdAt: Date.now(), streak: null };
+      item = { id: sid(), username: String(profile.name || email.split('@')[0]).slice(0, 40), email, phone: '', pass: '', role: 'user', avatar: '/pwa-512.png', googleSub, createdAt: Date.now(), streak: null };
       d.users.push(item);
       logAct(d, item.id, 'Membuat akun lewat Google');
     } else if (!item.googleSub) {
-      item.googleSub = profile.sub;
+      item.googleSub = googleSub;
       logAct(d, item.id, 'Menghubungkan akun dengan Google');
+    } else {
+      return null;
     }
     return item;
   });
+  if (!user) return fail('Email Google sudah terhubung ke akun lain', 409);
   await startSession(user);
   return ok({ user: publicUser(user) });
 });

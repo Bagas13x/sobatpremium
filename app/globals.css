@@ -508,6 +508,9 @@ footer.site{background:var(--blue);color:#fff;margin-top:40px;border-radius:var(
 .side a:hover{transform:translateX(4px)}
 .side a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .side a.on small{color:rgba(255,255,255,.85)}
+.admin-section-lock{max-width:480px;margin:40px auto}
+.admin-section-lock>p{margin-top:8px}
+.admin-section-lock .error{color:var(--red,#D9452B)}
 .adm-main{min-width:0}
 .adm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .adm-head h2{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,3vw,40px)}

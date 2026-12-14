@@ -41,20 +41,40 @@ function configs(d) {
 }
 
 export default function AdminClient({ section, meId }) {
+  const sec = SIDE.some(s => s[0] === section) ? section : 'dashboard';
+  const protectedSections = ['user', 'badge', 'foto', 'pembayaran', 'stok'];
+  const requiresPassword = protectedSections.includes(sec);
   const [d, setD] = useState(null), [loadError, setLoadError] = useState(''); const router = useRouter(); const loading = useRef(false);
+  const [unlockedSection, setUnlockedSection] = useState(''), [sectionPassword, setSectionPassword] = useState(''), [accessError, setAccessError] = useState(''), [accessBusy, setAccessBusy] = useState(false);
+  const locked = requiresPassword && unlockedSection !== sec;
   const reload = useCallback(async () => {
+    if (locked) return;
     if (loading.current) return;
     loading.current = true;
-    try { setD(await api('/api/admin/site')); setLoadError(''); }
+    try { setD(await api(`/api/admin/site?section=${encodeURIComponent(sec)}`)); setLoadError(''); }
     catch (e) { setLoadError(e.message); toast(e.message, 'err'); }
     finally { loading.current = false; }
-  }, []);
-  useEffect(() => { reload(); }, [reload]);
-  const sec = SIDE.some(s => s[0] === section) ? section : 'dashboard';
+  }, [locked, sec]);
+  useEffect(() => {
+    if (locked) { setD(null); setLoadError(''); return; }
+    reload();
+  }, [locked, reload]);
+  const unlockSection = async event => {
+    event.preventDefault(); setAccessBusy(true); setAccessError('');
+    try { await api('/api/admin/section-access', { method: 'POST', body: { section: sec, password: sectionPassword } }); setUnlockedSection(sec); setSectionPassword(''); }
+    catch (error) { setAccessError(error.message); }
+    finally { setAccessBusy(false); }
+  };
   const head = (t, right) => <div className="adm-head"><h2>{t}</h2><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{right}<button type="button" className="btn btn-soft btn-sm" onClick={reload}>Muat ulang</button></div></div>;
   const done = () => { reload(); router.refresh(); };
   let body = <div className="skeleton" style={{ height: 420 }} />;
-  if (d) {
+  if (locked) body = <form className="panel admin-section-lock" onSubmit={unlockSection}>
+    <h2 className="h3">Bagian ini terkunci</h2><p className="muted">Masukkan password admin untuk membuka {SIDE.find(item => item[0] === sec)?.[1]}.</p>
+    <label className="field"><span>Password</span><input className="input" type="password" autoComplete="current-password" value={sectionPassword} onChange={event => setSectionPassword(event.target.value)} required /></label>
+    {accessError && <p className="error" role="alert">{accessError}</p>}
+    <button className="btn btn-blue" disabled={accessBusy || !sectionPassword}>{accessBusy ? 'Memeriksa...' : 'Buka bagian'}</button>
+  </form>;
+  else if (d) {
     const C = configs(d)[sec];
     const Sec = { dashboard: Dashboard, user: Users, badge: BadgeAdmin, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, stok: AutoStock, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
     body = sec === 'badge' ? <BadgeAdmin key={sec} d={d} reload={done} head={head} /> : sec === 'footer' ? <FooterAdmin key={sec} d={d} reload={done} head={head} /> : C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;

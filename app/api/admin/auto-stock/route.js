@@ -1,11 +1,11 @@
 import { update } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdminSection } from '@/lib/auth';
 import { ok, fail, handle, body } from '@/lib/api';
 import { logAct } from '@/lib/orders';
 export const dynamic = 'force-dynamic';
 
 export const PUT = handle(async req => {
-  const admin = await requireAdmin(), b = await body(req), productId = String(b.productId || '');
+  const admin = await requireAdminSection('stok'), b = await body(req), productId = String(b.productId || '');
   if (!productId) return fail('Pilih produk terlebih dahulu');
   const lines = String(b.text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   if (lines.length > 500) return fail('Maksimal 500 baris stok per produk');

@@ -1,5 +1,5 @@
 import { db, firestoreStatus, update } from '@/lib/db';
-import { requireAdmin, publicUser } from '@/lib/auth';
+import { requireAdmin, requireAdminSection, publicUser } from '@/lib/auth';
 import { sanitize } from '@/lib/sanitize';
 import { notifyStatus } from '@/lib/notify';
 import { kipayMode, payLink } from '@/lib/kipay';
@@ -9,18 +9,34 @@ import { ok, handle, body, str, num } from '@/lib/api';
 import { isSafeLink } from '@/lib/format';
 import { cleanMedia } from '@/lib/collections';
 export const dynamic = 'force-dynamic';
-export const GET = handle(async () => {
-  await requireAdmin(); const d = structuredClone(await db());
+export const GET = handle(async req => {
+  const section = new URL(req.url).searchParams.get('section') || 'dashboard';
+  if (['user', 'badge', 'foto', 'pembayaran', 'stok'].includes(section)) await requireAdminSection(section);
+  else await requireAdmin();
+  const d = structuredClone(await db());
   delete d.demoTx; delete d.secret; delete d.flags; const { secret, ...settings } = d.settings;
   d.users = d.users.map(u => { const x = publicUser(u); x.streak = streakOf(structuredClone(u)); return x; });
   d.orders.forEach(o => { if (o.payment) delete o.payment.cancel_token; delete o.autoDelivery; });
-  return ok({ ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind(), firestoreProjects: await firestoreStatus() });
+  if (section !== 'stok') d.autoStocks = Object.fromEntries(Object.entries(d.autoStocks || {}).map(([id, lines]) => [id, Array.from({ length: lines.length }, () => '')]));
+  if (section !== 'foto') delete d.avatarCatalog;
+  if (section !== 'badge') { delete d.badges; delete d.badgeClaims; }
+  if (section !== 'pembayaran') {
+    for (const key of ['storeName', 'waAdmin', 'tax', 'expireMin', 'rewardValue', 'founder', 'founderName']) delete settings[key];
+  }
+  const response = { ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind(), firestoreProjects: await firestoreStatus() };
+  if (section !== 'pembayaran') {
+    delete response.env; delete response.kipayMode; delete response.payLink; delete response.store; delete response.firestoreProjects;
+  }
+  return ok(response);
 });
 const media = cleanMedia;
 const link = (l, d = '/') => isSafeLink(l) ? l : d;
 const optionalLink = value => { const url = str(value, 300); return url ? link(url, '') : ''; };
 export const PUT = handle(async req => {
-  const a = await requireAdmin(); const b = await body(req);
+  const b = await body(req);
+  const paymentSettings = new Set(['storeName', 'waAdmin', 'tax', 'expireMin', 'rewardTarget', 'rewardValue', 'founder', 'founderName']);
+  const isPaymentUpdate = b.settings && Object.keys(b.settings).some(key => paymentSettings.has(key));
+  const a = isPaymentUpdate ? await requireAdminSection('pembayaran') : await requireAdmin();
   await update(d => {
     if (b.privacy !== undefined) d.privacy = sanitize(b.privacy);
     if (b.home) {
@@ -34,8 +50,16 @@ export const PUT = handle(async req => {
     }
     if (b.settings) {
       const s = b.settings;
+      if ('storeName' in s) d.settings.storeName = str(s.storeName, 60) || 'Sobat Premium';
+      if ('tax' in s) d.settings.tax = num(s.tax, 0, 1e6);
+      if ('waAdmin' in s) d.settings.waAdmin = String(s.waAdmin || '').replace(/\D/g, '').slice(0, 16);
+      if ('founder' in s) d.settings.founder = str(s.founder, 60);
+      if ('founderName' in s) d.settings.founderName = str(s.founderName, 60);
+      if ('expireMin' in s) d.settings.expireMin = num(s.expireMin, 1, 120);
+      if ('rewardValue' in s) d.settings.rewardValue = num(s.rewardValue, 1000, 1e7);
+      if ('rewardTarget' in s) d.settings.rewardTarget = num(s.rewardTarget, 2, 30);
       Object.assign(d.settings, {
-        storeName: str(s.storeName, 60) || 'Sobat Premium', tax: num(s.tax, 0, 1e6), waAdmin: String(s.waAdmin || '').replace(/\D/g, '').slice(0, 16), founder: str(s.founder, 60), founderName: str(s.founderName, 60), expireMin: num(s.expireMin, 1, 120), menuLabel: str(s.menuLabel, 60), rewardValue: num(s.rewardValue, 1000, 1e7), rewardTarget: num(s.rewardTarget, 2, 30),
+        ...(s.menuLabel !== undefined ? { menuLabel: str(s.menuLabel, 60) } : {}),
         footerDescription: str(s.footerDescription ?? d.settings.footerDescription, 300), footerDescriptionUrl: s.footerDescriptionUrl === undefined ? d.settings.footerDescriptionUrl || '' : optionalLink(s.footerDescriptionUrl),
         footerPrivacyLabel: str(s.footerPrivacyLabel ?? d.settings.footerPrivacyLabel, 120), footerPrivacyUrl: s.footerPrivacyUrl === undefined ? d.settings.footerPrivacyUrl || '/privasi' : optionalLink(s.footerPrivacyUrl),
         footerBigText: str(s.footerBigText ?? d.settings.footerBigText, 80), footerBigUrl: s.footerBigUrl === undefined ? d.settings.footerBigUrl || '' : optionalLink(s.footerBigUrl),

@@ -1,12 +1,14 @@
 import crypto from 'node:crypto';
 import { db, update } from '@/lib/db';
-import { requireAdmin, hashPassword } from '@/lib/auth';
+import { requireAdmin, requireAdminSection, hashPassword } from '@/lib/auth';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
 import { PROFILE_AVATARS } from '@/lib/profile-avatars';
 import { DEFAULT_BADGES } from '@/lib/badges';
 export const PUT = handle(async (req, ctx) => {
-  const a = await requireAdmin(); const { id } = await ctx.params; const b = await body(req);
+  const b = await body(req);
+  const section = b.action === 'avatar' ? 'foto' : b.action === 'badge' ? 'badge' : 'user';
+  const a = await requireAdminSection(section); const { id } = await ctx.params;
   if (b.action === 'resetPassword' && id === a.id) return fail('Gunakan halaman profil untuk mengganti password akun admin sendiri.');
   if (b.action === 'badge' && typeof b.enabled !== 'boolean') return fail('Pilihan badge tidak valid.');
   if (b.action === 'avatar' && b.src !== undefined) {
@@ -36,7 +38,7 @@ export const PUT = handle(async (req, ctx) => {
   return r.err ? fail(r.err) : ok(r);
 });
 export const DELETE = handle(async (req, ctx) => {
-  const a = await requireAdmin(); const { id } = await ctx.params;
+  const a = await requireAdminSection('user'); const { id } = await ctx.params;
   if (id === a.id) return fail('Tidak bisa menghapus akun sendiri');
   await update(d => { const u = d.users.find(x => x.id === id); d.users = d.users.filter(x => x.id !== id); logAct(d, a.id, `Menghapus user ${u?.username}`); });
   return ok({});

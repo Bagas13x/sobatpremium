@@ -1,10 +1,10 @@
 import { update } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdminSection } from '@/lib/auth';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body, str } from '@/lib/api';
 
 export const PUT = handle(async req => {
-  const admin = await requireAdmin(), input = await body(req);
+  const admin = await requireAdminSection('badge'), input = await body(req);
   const claimId = str(input.claimId, 100), decision = input.decision;
   if (!claimId || !['approved', 'rejected'].includes(decision)) return fail('Keputusan tugas tidak valid.');
   const result = await update(data => {

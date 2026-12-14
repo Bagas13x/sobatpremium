@@ -1,5 +1,5 @@
 import { db, update } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, requireAdminSection } from '@/lib/auth';
 import { COLLECTIONS, clean } from '@/lib/collections';
 import { logAct } from '@/lib/orders';
 import { ok, fail, handle, body } from '@/lib/api';
@@ -14,9 +14,9 @@ function refreshInfoPages(col) {
   revalidatePath('/informasi', 'page');
   revalidatePath('/informasi/[id]', 'page');
 }
-export const GET = handle(async (req, ctx) => { await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404); return ok({ items: (await db({ fresh: true }))[col] }); });
+export const GET = handle(async (req, ctx) => { const { col } = await ctx.params; if (col === 'badges') await requireAdminSection('badge'); else if (col === 'users') await requireAdminSection('user'); else await requireAdmin(); if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404); return ok({ items: (await db({ fresh: true }))[col] }); });
 export const POST = handle(async (req, ctx) => {
-  const a = await requireAdmin(); const { col } = await ctx.params; if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
+  const { col } = await ctx.params; const a = col === 'badges' ? await requireAdminSection('badge') : col === 'users' ? await requireAdminSection('user') : await requireAdmin(); if (!COLLECTIONS[col]) return fail('Koleksi tidak dikenal', 404);
   const data = clean(col, await body(req), true);
   const item = await update(d => {
     if (col === 'vouchers' && d.vouchers.some(v => v.code === data.code)) throw new Error('Kode voucher sudah ada');
