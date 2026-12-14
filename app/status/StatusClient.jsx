@@ -49,7 +49,7 @@ export default function StatusClient({ user, orders, stats, wa, rewardValue }) {
   };
   return (
     <div className="narrow" style={{ width: 'min(1040px,100% - 32px)' }}>
-      <div className="page-bar"><div className="ttl"><img src="/media/logo.webp" alt="" /><div><h1>Pesananmu</h1><p>Cek status dan update pesananmu di sini.</p></div></div><Link href="/troli" className="btn btn-blue">Ke troli</Link></div>
+      <div className="page-bar"><div className="ttl"><img src="/pwa-512.png" alt="" /><div><h1>Pesananmu</h1><p>Cek status dan update pesananmu di sini.</p></div></div><Link href="/troli" className="btn btn-blue">Ke troli</Link></div>
       <div className="panel reveal"><div className="stats-shell"><div className="stats">
         <div><div className="k">Total pesanan</div><div className="v">{stats.total}</div></div>
         <div><div className="k">Proses</div><div className="v">{stats.proses}</div></div>

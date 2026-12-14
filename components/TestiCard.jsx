@@ -25,7 +25,7 @@ export default function TestiCard({ t, me, full = false }) {
   return (
     <>
       <article className={'card tcard' + (full ? '' : ' reveal')}>
-        <div className="who"><img src={t.avatar || '/media/logo.webp'} alt="" /><div><b>{t.author}</b><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
+        <div className="who"><img src={t.avatar || '/pwa-512.png'} alt="" /><div><b>{t.author}</b><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
         {t.rating ? <Stars n={t.rating} /> : null}
         <div className="rich" style={{ marginTop: 8 }} dangerouslySetInnerHTML={{ __html: t.html }} />
         {t.photos.length > 0 && <div className={'t-photos' + (t.photos.length === 1 ? ' one' : '')}>{t.photos.map(p => <img key={p} src={p} alt="Foto testimoni" loading="lazy" onClick={() => setZoom(p)} />)}</div>}

@@ -42,7 +42,7 @@ export default async function Home() {
               <Split as="div" className="sub-red" text={h.red} />
               <p className="tagline">{h.tagline}</p>
               <div className="hero-actions"><Link href="/produk" className="btn btn-blue">Cari layanan favoritmu <IArrow /></Link><Link href="/testimoni" className="btn btn-ghost">Lihat Testimoni Sobat</Link></div>
-              {paymentMarks.length > 0 && <div className="hero-meta"><div className="hero-payment-marks" aria-label="Logo pembayaran">{paymentMarks.map(mark => <span className="hero-payment-mark" key={mark.id} title={mark.name || 'Metode pembayaran'}><img src={mark.media.src} alt={mark.name || 'Metode pembayaran'} /></span>)}</div></div>}
+              {paymentMarks.length > 0 && <div className="hero-meta"><div className="hero-payment-marks" aria-label="Logo pembayaran">{paymentMarks.map(mark => <span className="hero-payment-mark" key={mark.id} title={mark.name || 'Metode pembayaran'} style={{ '--payment-mark-width': `${mark.width || 132}px` }}><img src={mark.media.src} alt={mark.name || 'Metode pembayaran'} /></span>)}</div></div>}
             </div>
             <HeroCoin coin={h.coin} hero={hero && { id: hero.id, title: hero.title, price: hero.price, duration: hero.duration, media: hero.media }} />
           </div>

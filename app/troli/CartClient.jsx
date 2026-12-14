@@ -47,7 +47,7 @@ export default function CartClient({ rewardValue }) {
   };
   return (
     <div className="narrow">
-      <div className="page-bar"><div className="ttl"><img src="/media/logo.webp" alt="" /><h1>Troli</h1></div><Link href="/produk" className="btn btn-blue">Lanjut belanja</Link></div>
+      <div className="page-bar"><div className="ttl"><img src="/pwa-512.png" alt="" /><h1>Troli</h1></div><Link href="/produk" className="btn btn-blue">Lanjut belanja</Link></div>
       <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ padding: '22px 22px 0' }}><input className="search-in" placeholder="Cari produk di troli..." value={q} onChange={e => setQ(e.target.value)} aria-label="Cari di troli" /></div>
         <div className="tabs" style={{ padding: '18px 22px' }}>{cats.map(t => <button key={t} className={'tab' + (t === tab ? ' on' : '')} onClick={() => setTab(t)}>{t}</button>)}</div>
@@ -58,7 +58,7 @@ export default function CartClient({ rewardValue }) {
             <div><div className="nm">{p.title}</div><div className="ct">{p.category}</div><div className={'st' + (p.stock < x.qty ? ' stock-low' : '')}><b>Stok:</b> <b>{p.stock}</b></div></div>
             <button className="x" onClick={() => save(cart.get().filter(c => c.pid !== x.pid))} aria-label="Hapus"><IX /></button>
             <div className="bottom"><div className="stepper"><button onClick={() => save(cart.get().map(c => c.pid === x.pid ? { ...c, qty: Math.max(1, c.qty - 1) } : c))} aria-label="Kurangi">-</button><span>{x.qty}</span><button onClick={() => save(cart.get().map(c => c.pid === x.pid ? { ...c, qty: Math.min(Math.max(1, p.stock), c.qty + 1) } : c))} aria-label="Tambah">+</button></div><span className="line-price">{rp(p.price * x.qty)}</span></div>
-          </div>); }) : <div className="empty"><img src="/media/logo.webp" alt="" style={{ width: 90, margin: '0 auto', borderRadius: 24, background: 'var(--teal)' }} /><p className="h3">{all.length ? 'Belum ada yang cocok' : 'Troli kamu masih kosong'}</p><p>Yuk cari aplikasi yang pas buat kebutuhanmu.</p><Link href="/produk" className="btn btn-blue" style={{ marginTop: 14 }}>Jelajahi produk</Link></div>}</div>
+          </div>); }) : <div className="empty"><img src="/pwa-512.png" alt="" style={{ width: 90, margin: '0 auto', borderRadius: 24, background: 'var(--teal)' }} /><p className="h3">{all.length ? 'Belum ada yang cocok' : 'Troli kamu masih kosong'}</p><p>Yuk cari aplikasi yang pas buat kebutuhanmu.</p><Link href="/produk" className="btn btn-blue" style={{ marginTop: 14 }}>Jelajahi produk</Link></div>}</div>
       </div>
       {all.length > 0 ? <div className="panel" id="summary">
         <h2 style={{ fontSize: 'clamp(22px,3vw,32px)', fontWeight: 800, marginBottom: 12 }}>Ringkasan belanja</h2>

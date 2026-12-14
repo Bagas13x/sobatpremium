@@ -21,7 +21,7 @@ export const POST = handle(async req => {
   const user = await update(d => {
     let item = d.users.find(x => x.email.toLowerCase() === email);
     if (!item) {
-      item = { id: sid(), username: String(profile.name || email.split('@')[0]).slice(0, 40), email, phone: '', pass: '', role: 'user', avatar: '/media/logo.webp', googleSub: profile.sub, createdAt: Date.now(), streak: null };
+      item = { id: sid(), username: String(profile.name || email.split('@')[0]).slice(0, 40), email, phone: '', pass: '', role: 'user', avatar: '/pwa-512.png', googleSub: profile.sub, createdAt: Date.now(), streak: null };
       d.users.push(item);
       logAct(d, item.id, 'Membuat akun lewat Google');
     } else if (!item.googleSub) {

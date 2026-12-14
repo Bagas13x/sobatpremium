@@ -46,7 +46,7 @@ export default function AuthForm({ mode }) {
   return (
     <div className="wrap auth">
       <div className="auth-art reveal"><div className="star" style={{ width: 90, height: 90, right: 24, top: 24 }}><Starburst /></div>
-        <img src="/media/logo.webp" alt="" style={{ width: 120, borderRadius: 30, background: 'var(--teal)' }} />
+        <img src="/pwa-512.png" alt="" style={{ width: 120, borderRadius: 30, background: 'var(--teal)' }} />
         <div><h2 className="display" style={{ fontSize: 'clamp(40px,5vw,64px)' }}>{reg ? 'Gabung jadi Sobat' : 'Masuk ke akunmu'}</h2><p style={{ opacity: .88, marginTop: 10, maxWidth: 360 }}>{reg ? 'Satu akun buat semua aplikasi premium kamu.' : 'Cek pesanan, simpan troli, dan berbagi cerita.'}</p></div></div>
       <form className="panel form-stack reveal" onSubmit={submit} noValidate={!reg}>
         <h1 className="h2">{reg ? 'Daftar' : 'Masuk'}</h1>

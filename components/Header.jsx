@@ -81,12 +81,12 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
         <div className="wrap">
           {home ? (
             <div className="bar">
-              <Link href="/" className="brand" aria-label="Beranda Sobat Premium"><img src="/media/logo.webp?v=2" alt="" /><span className="hide-port">{storeName}</span></Link>
+              <Link href="/" className="brand" aria-label="Beranda Sobat Premium"><video src="/media/hero-logo.mp4" poster="/pwa-512.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /><span className="hide-port">{storeName}</span></Link>
               <div className="bar-right">
                 <Link href="/troli" className="icon-btn" aria-label="Troli"><ICart /><span className={'badge' + (n ? '' : ' hide')} data-cart-badge>{n}</span></Link>
                 {me ? (me.role === 'admin'
-                  ? <Link href="/admin" className="profile-gate" aria-label="Dashboard Admin" title="Dashboard Admin"><img className="avatar" src={me.avatar || '/media/logo.webp'} alt="" /><span><IArrow /></span></Link>
-                  : <Link href="/profil" aria-label="Profil"><img className="avatar" src="/media/logo.webp" alt="" /></Link>)
+                  ? <Link href="/admin" className="profile-gate" aria-label="Dashboard Admin" title="Dashboard Admin"><img className="avatar" src={me.avatar || '/pwa-512.png'} alt="" /><span><IArrow /></span></Link>
+                  : <Link href="/profil" aria-label="Profil"><img className="avatar" src={me.avatar || '/pwa-512.png'} alt="" /></Link>)
                   : <Link href="/login" className="btn btn-ghost btn-sm">Masuk</Link>}
               </div>
               {burger}
@@ -106,7 +106,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
         <div className="mnav-ov" onMouseDown={e => e.target === e.currentTarget && close()}>
           <nav ref={panel} className="mnav" aria-label="Navigasi utama" data-lenis-prevent>
             <div className="mnav-head">
-              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/media/logo.webp" alt="Sobat Premium" /></Link>
+              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/pwa-512.png" alt="Sobat Premium" /></Link>
               <button className="mnav-x" onClick={close} aria-label="Tutup menu"><IX /></button>
             </div>
             <div className="mnav-label"><IGlobe size={18} /><span>{label || storeName}</span></div>

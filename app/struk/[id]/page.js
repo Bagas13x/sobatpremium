@@ -17,7 +17,7 @@ export default async function Page({ params }) {
     <div className="wrap" style={{ padding: '20px 0 60px' }}>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginBottom: 20, flexWrap: 'wrap' }}><Link href="/status" className="btn btn-soft">Kembali ke pesanan</Link><PrintBtn /></div>
       <div className="receipt" style={{ position: 'relative' }}>
-        <div className="lg"><img src="/media/logo.webp" alt="" /></div>
+        <div className="lg"><img src="/pwa-512.png" alt="" /></div>
         <h2>{s.storeName}</h2><p className="s">Struk Pembayaran</p><div className="stamp-lunas">LUNAS</div>
         <hr /><div className="meta">
           <p><b>No. Invoice:</b> #{o.id}</p><p><b>Tanggal:</b> {fmtLong(o.paidAt)}</p><p><b>Status:</b> Pembayaran Berhasil</p>
