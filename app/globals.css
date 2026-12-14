@@ -418,6 +418,8 @@ main{min-height:70vh}
 
 /* profile */
 .prof-photo{background:#F7F8FC;border:1px solid #E6E8F0;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.prof-badge-showcase{display:grid;justify-items:center;gap:8px;margin-top:16px;text-align:center}
+.prof-badge-showcase .honor-badge-row{justify-content:center;gap:6px}
 .prof-photo .pic{width:min(290px,70vw);aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:var(--teal)}
 .prof-photo .pic img{width:100%;height:100%;object-fit:cover}
 .profile-avatar-wrap{position:relative}

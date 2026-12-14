@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_BADGES, getUserBadges } from '../lib/badges.js';
+import { DEFAULT_BADGES, getPublicEarnedBadges, getUserBadges } from '../lib/badges.js';
 
 test('badge progress uses paid orders, streaks, comments, and published testimonials', () => {
   const user = { id: 'u1', streak: { best: 7, current: 2 } };
@@ -42,6 +42,18 @@ test('admin override unlocks a badge without changing its earned progress', () =
   assert.equal(reviewer.progress, 0);
   assert.equal(reviewer.earned, true);
   assert.equal(reviewer.manuallyAwarded, true);
+});
+
+test('published testimonials show manually awarded badges outside the showcase selection', () => {
+  const data = {
+    badges: DEFAULT_BADGES,
+    badgeClaims: [{ id: 'c1', userId: 'u1', badgeId: 'reviewer', proof: 'https://example.test/proof', status: 'approved', createdAt: 1 }]
+  };
+  const badges = getPublicEarnedBadges({ id: 'u1', badgeOverrides: ['reviewer'], badgeShowcase: [] }, data);
+  assert.deepEqual(badges.map(badge => badge.id), ['reviewer']);
+  assert.equal(badges[0].selected, true);
+  assert.equal('claimProof' in badges[0], false);
+  assert.equal('claimStatus' in badges[0], false);
 });
 
 test('default showcase selects at most five earned badges and custom manual tasks retain claim state', () => {

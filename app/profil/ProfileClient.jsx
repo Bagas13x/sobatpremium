@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IArrow, IEdit, IX } from '@/components/Icons';
+import { BadgeMarks } from '@/components/BadgeUI';
 import { api, toast, confirmBox, refreshMe, waLink, uploadFile } from '@/lib/client';
 import { allProfileAvatars, PROFILE_AVATARS } from '@/lib/profile-avatars';
-export default function ProfileClient({ user, wa, children, returnTo = '', avatarCatalog = [], adminTestimonials = [] }) {
+export default function ProfileClient({ user, badges = [], wa, children, returnTo = '', avatarCatalog = [], adminTestimonials = [] }) {
   const router = useRouter();
   const [f, setF] = useState({ username: user.username, email: user.email, phone: user.phone || '' });
   const [avatar, setAvatar] = useState(user.avatar || PROFILE_AVATARS[0]);
@@ -59,6 +60,7 @@ export default function ProfileClient({ user, wa, children, returnTo = '', avata
           <div className="profile-avatar-wrap"><div className="pic"><img src={avatar} alt="Foto profil pilihan" /></div><button type="button" className="avatar-edit" onClick={() => setAvatarPicker(true)} aria-label="Pilih foto profil" title="Pilih foto profil"><IEdit size={17} /></button></div>
           {user.role === 'admin' && <Link href="/admin" className="circle-go" aria-label="Buka Dashboard Admin" title="Buka Dashboard Admin"><IArrow /></Link>}
         </div>
+        {badges.length > 0 && <div className="prof-badge-showcase"><b>Badge terbuka</b><BadgeMarks badges={badges} compact /></div>}
         <form onSubmit={save} className="form-stack" style={{ marginTop: 22 }}>
           <div className="field"><label htmlFor="pu" style={{ fontSize: 18, fontWeight: 500 }}>Username</label><input className="input" id="pu" value={f.username} onChange={set('username')} required maxLength={40} /></div>
           <div className="field"><label htmlFor="pe" style={{ fontSize: 18, fontWeight: 500 }}>Email</label><input className="input" id="pe" type="email" value={f.email} onChange={set('email')} required autoCapitalize="off" /></div>
