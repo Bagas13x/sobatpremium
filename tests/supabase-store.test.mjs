@@ -60,7 +60,7 @@ test('Supabase adapter rejects stale writes and polls remote revisions', async (
   await assert.rejects(adapter.commit(initial, { users: [] }), /berubah di proses lain/i);
 });
 
-test('configured Supabase is primary by default but explicit stores override it', () => {
+test('configured Supabase stays primary unless local storage is explicitly selected', () => {
   const previous = {
     store: process.env.DATA_STORE,
     url: process.env.SUPABASE_URL,
@@ -72,7 +72,7 @@ test('configured Supabase is primary by default but explicit stores override it'
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
     assert.equal(supabaseSelected(), true);
     process.env.DATA_STORE = 'firestore';
-    assert.equal(supabaseSelected(), false);
+    assert.equal(supabaseSelected(), true);
     process.env.DATA_STORE = 'local';
     assert.equal(supabaseSelected(), false);
   } finally {
@@ -82,7 +82,7 @@ test('configured Supabase is primary by default but explicit stores override it'
   }
 });
 
-test('Firebase credentials do not activate Firestore when Supabase is selected', () => {
+test('Firebase credentials do not activate Firestore when Supabase is configured', () => {
   const previous = {
     store: process.env.DATA_STORE,
     url: process.env.SUPABASE_URL,
@@ -98,6 +98,9 @@ test('Firebase credentials do not activate Firestore when Supabase is selected',
     delete process.env.DATA_STORE;
     assert.equal(firestoreEnabled(), false);
     process.env.DATA_STORE = 'firestore';
+    assert.equal(firestoreEnabled(), false);
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     assert.equal(firestoreEnabled(), true);
   } finally {
     for (const [key, value] of Object.entries({
