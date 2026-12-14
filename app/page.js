@@ -67,7 +67,6 @@ export default async function Home() {
         <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
       </section>
 
-      {badgeProgress.length > 0 && <section className="section badge-shelf" style={{ paddingTop: 0 }}><div className="wrap"><div className="sec-head badge-shelf-heading"><div className="left"><Split className="h2" text="Badge Sobat" /></div></div></div></section>}
       {(logos.length > 0 || badgeProgress.length > 0) && <div className="mq" aria-label="Logo dan badge Sobat">
         {logos.length > 0 && <div className="mq-row">{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
           <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={l.media.src} alt={l.name} loading="lazy" /></span><span className="lbl">{l.name}</span></Link>

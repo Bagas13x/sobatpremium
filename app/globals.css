@@ -774,8 +774,6 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 @keyframes honor-badge-star{0%,100%{transform:rotate(-8deg) scale(.96);filter:brightness(.95)}50%{transform:rotate(8deg) scale(1.08);filter:brightness(1.18)}}
 .honor-badge-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(220px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 10px 24px rgba(20,24,36,.2);font-size:12px;line-height:1.45;text-align:center;overflow-wrap:anywhere;pointer-events:none;animation:honor-badge-tooltip-in .16s ease-out both}
 .honor-badge[href]{text-decoration:none}
-.badge-shelf{padding-block:0 18px}
-.badge-shelf-heading{margin-bottom:12px}
 .mq-badge-row{gap:32px;margin-top:12px;padding:12px 0 16px}
 .mq-badge-row .honor-badge.icon-only{width:60px;height:60px;min-width:60px;padding:4px;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--badge-color) 75%,transparent));opacity:1}
 .mq-badge-row .honor-badge.icon-only.locked{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--badge-color) 75%,transparent));opacity:1}

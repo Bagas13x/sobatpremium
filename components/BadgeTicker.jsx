@@ -4,7 +4,10 @@ import { BadgeMark } from './BadgeUI';
 function BadgeItem({ badge, userId, duplicate = false }) {
   const destination = `/profil/pencapaian#badge-${badge.id}`;
   const href = userId ? destination : `/login?next=${encodeURIComponent(destination)}`;
-  const taskBadge = { ...badge, description: badge.taskDescription || badge.description };
+  const progress = badge.unit === 'rupiah'
+    ? `Rp${badge.progress.toLocaleString('id-ID')} dari Rp${badge.threshold.toLocaleString('id-ID')}`
+    : `${badge.progress} dari ${badge.threshold} ${badge.unit}`;
+  const taskBadge = { ...badge, description: `${progress}. ${badge.taskDescription || badge.description}` };
   return <BadgeMark badge={taskBadge} href={href} tabIndex={duplicate ? -1 : undefined} fullTooltip iconOnly ariaHidden={duplicate} />;
 }
 
