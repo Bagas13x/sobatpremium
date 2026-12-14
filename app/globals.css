@@ -705,7 +705,7 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 
 /* Testimoni: foto, reaksi, komentar */
 .t-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-top:12px}
-.t-photos img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#F3F4F8;border-radius:14px;cursor:zoom-in}
+.t-photos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;cursor:zoom-in}
 .t-photos.one{grid-template-columns:1fr}.t-photos.one img{aspect-ratio:16/10}
 .react{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
 .rbtn{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;color:#3a3f52;transition:background .2s,color .2s,border .2s}
