@@ -45,7 +45,12 @@ export default function PageFX() {
     };
     const t = setTimeout(run, 60);
     // kartu baru yang dirender belakangan (filter, data client) ikut dianimasikan
-    const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(run, 80); });
+    const fxSelector = '.reveal,.split,[data-speed],[data-pop]';
+    const containsFxTarget = node => node.nodeType === 1 && (node.matches(fxSelector) || node.querySelector(fxSelector));
+    const mo = new MutationObserver(records => {
+      if (!records.some(record => [...record.addedNodes].some(containsFxTarget))) return;
+      clearTimeout(mo.t); mo.t = setTimeout(run, 80);
+    });
     mo.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
     return () => { clearTimeout(t); mo.disconnect(); stops.forEach(s => s?.()); ctx.revert(); ScrollTrigger.getAll().forEach(s => s.kill()); document.querySelectorAll('[data-fx]').forEach(e => delete e.dataset.fx); };
   }, [path, sp]);

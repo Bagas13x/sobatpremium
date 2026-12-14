@@ -106,7 +106,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
         <div className="mnav-ov" onMouseDown={e => e.target === e.currentTarget && close()}>
           <nav ref={panel} className="mnav" aria-label="Navigasi utama" data-lenis-prevent>
             <div className="mnav-head">
-              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/pwa-512.png" alt="Sobat Premium" /></Link>
+              <Link href="/" className="mnav-logo" onClick={() => setOpen(false)}><img src="/app-icon-192.jpg" alt="Sobat Premium" /></Link>
               <button className="mnav-x" onClick={close} aria-label="Tutup menu"><IX /></button>
             </div>
             <div className="mnav-label"><IGlobe size={18} /><span>{label || storeName}</span></div>
@@ -127,7 +127,7 @@ export default function Header({ menu = [], label = '', storeName = 'Sobat Premi
             </div>
             <div className="mnav-subs">
               {pills.map(([h, l]) => <Link key={h} href={h} className="sub" onClick={() => setOpen(false)}>{l}</Link>)}
-              <button type="button" className="sub mnav-install" onClick={installApp}>{appInstalled ? 'Aplikasi terpasang' : 'Unduh Aplikasi'}</button>
+              <button type="button" className="sub mnav-install" onClick={installApp}><img src="/app-icon-192.jpg" alt="" width="22" height="22" />{appInstalled ? 'Aplikasi terpasang' : 'Unduh Aplikasi'}</button>
               {me && <button type="button" className="sub" onClick={logout}>Keluar</button>}
             </div>
           </nav>

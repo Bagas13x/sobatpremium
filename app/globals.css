@@ -93,7 +93,7 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:50;padding:14px 0;transition:transform .35s ease}
 .topbar .bar{display:flex;align-items:center;gap:14px;background:rgba(255,253,248,.82);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:8px 8px 8px 10px;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--blue)}
-.brand img,.brand video{width:44px;height:44px;border-radius:50%;background:var(--teal);object-fit:cover;flex:none}
+.brand img,.brand video{width:44px;height:44px;border:0;border-radius:0;background:transparent;object-fit:cover;flex:none}
 .nav{display:flex;gap:2px;margin-left:12px}
 .nav a{padding:10px 15px;border-radius:999px;font-weight:600;font-size:14px;color:#3a3f52}
 .nav a:hover{background:var(--blue-l)}
@@ -871,7 +871,8 @@ a.btn{text-decoration:none}
 /* Hero: koin flip (depan video, belakang logo) */
 .hero-visual-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
 .hero-visual{margin:0 auto}
-.coin-stage{position:absolute;inset:11%;perspective:1600px;cursor:pointer;z-index:2;border-radius:50%;outline:none}
+.coin-stage{position:absolute;inset:11%;perspective:1600px;cursor:pointer;z-index:2;border-radius:50%;outline:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ring-text{-webkit-user-select:none;user-select:none}
 .coin-stage:focus-visible{outline:none;box-shadow:none}
 .coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.45,.05,.2,1)}
 .coin.flipped{transform:rotateY(180deg)}
@@ -1011,6 +1012,7 @@ body.is-home{padding-top:96px}
 .mnav-subs .sub{height:38px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center}
 .mnav-subs button.sub{font-family:inherit;cursor:pointer}
 .mnav-subs .sub:hover{background:rgba(255,255,255,.2)}
+.mnav-subs .mnav-install{gap:8px}
 @media (max-width:640px){
   body{padding-top:76px} body.is-home{padding-top:84px}
   .mnav{top:70px;right:12px;left:12px;width:auto;max-height:min(560px,calc(100dvh - 90px));border-radius:24px;padding:16px 18px 18px}

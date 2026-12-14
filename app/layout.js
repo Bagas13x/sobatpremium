@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: { default: 'Sobat Premium — Aplikasi Premium Harga Pelajar', template: '%s · Sobat Premium' },
   description: 'Pilih aplikasi premium buat kuliah, kerja, atau hiburan. Bayar pakai QRIS, lalu pantau pesananmu dengan mudah.',
-  icons: { icon: '/pwa-512.png' },
+  icons: { icon: '/app-icon-192.jpg', apple: '/app-icon-192.jpg' },
   appleWebApp: { capable: true, title: 'Sobat', statusBarStyle: 'default' }
 };
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };

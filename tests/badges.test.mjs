@@ -24,6 +24,18 @@ test('badge progress uses paid orders, streaks, comments, and published testimon
   assert.equal(badges.find(badge => badge.id === 'loyal').progress, 2);
 });
 
+test('comment badge unlocks on the 25th comment or reply', () => {
+  const user = { id: 'u1' };
+  const data = { comments: Array.from({ length: 24 }, (_, i) => ({ id: String(i), userId: 'u1', parentId: i % 2 ? 'parent' : '' })) };
+  assert.equal(getUserBadges(user, data).find(badge => badge.id === 'comment-king').earned, false);
+
+  data.comments.push({ id: '25', userId: 'u1', parentId: 'parent' });
+  const badge = getUserBadges(user, data).find(item => item.id === 'comment-king');
+  assert.equal(badge.progress, 25);
+  assert.equal(badge.earned, true);
+  assert.equal(badge.selected, true);
+});
+
 test('admin override unlocks a badge without changing its earned progress', () => {
   const badges = getUserBadges({ id: 'u1', badgeOverrides: ['reviewer'] }, { orders: [], comments: [], testimonials: [] });
   const reviewer = badges.find(badge => badge.id === 'reviewer');

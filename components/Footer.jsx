@@ -6,7 +6,7 @@ export default function Footer({ links = [], storeName }) {
     <footer className="site" id="footer">
       <div className="wrap">
         <div className="foot-grid">
-          <div><img src="/pwa-512.png" alt="" style={{ width: 84, height: 84, borderRadius: 24, background: 'var(--teal)' }} />
+          <div><img src="/app-icon-192.jpg" alt="" loading="lazy" decoding="async" style={{ width: 84, height: 84, borderRadius: 24, objectFit: 'cover' }} />
             <p style={{ marginTop: 14, maxWidth: 300, opacity: .9 }}>Pilih aplikasi premium buat kuliah, kerja, atau hiburan. Bayar pakai QRIS, lalu cek detailnya di halaman pesanan.</p>
             <Link href="/privasi" style={{ textDecoration: 'underline', marginTop: 10, display: 'inline-block' }}>Kebijakan Privasi &amp; Sertifikasi Layanan</Link></div>
           {Object.entries(groups).map(([g, ls]) => <div key={g}><h4>{g}</h4>{ls.map(l => /^https?:/.test(l.url) ? <a key={l.id} href={l.url} target="_blank" rel="noopener">{l.label}</a> : <Link key={l.id} href={l.url}>{l.label}</Link>)}</div>)}
