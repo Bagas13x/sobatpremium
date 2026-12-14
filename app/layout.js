@@ -1,6 +1,6 @@
 import './globals.css';
 import { Suspense } from 'react';
-import { db, isDatabaseReadOnly, offlineData } from '@/lib/db';
+import { db, isSupabaseUnavailable, offlineData } from '@/lib/db';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PageFX from '@/components/PageFX';
@@ -20,14 +20,13 @@ export const metadata = {
 export const viewport = { themeColor: '#3A55C4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children }) {
-  let d, readOnly = false;
+  let d;
   try { d = await db(); }
   catch (error) {
     console.error('[layout] Gagal memuat data live; situs memakai katalog read-only.', error);
     d = offlineData();
-    readOnly = true;
   }
-  readOnly ||= isDatabaseReadOnly();
+  const showStoreWarning = isSupabaseUnavailable();
   return (
     <html lang="id">
       <head>
@@ -38,8 +37,8 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <CloudFX />
-        {readOnly && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
-          Website lagi Perbaikan, Buat kamu yang mau order bisa lewat WhatsApp / Saluran (Scroll Paling bawah). Thanks You :3
+        {showStoreWarning && <div role="status" aria-live="polite" style={{ position: 'relative', zIndex: 100, padding: '10px 16px', background: '#fff1c8', color: '#553b00', textAlign: 'center', fontSize: 13, fontWeight: 600 }}>
+          Supabase lagi padat atau koneksinya bermasalah. Input dan pesanan sementara ditahan dulu ya, Sobat.
         </div>}
         <Header menu={d.menu} label={d.settings.menuLabel} storeName={d.settings.storeName} />
         <main id="view">{children}</main>

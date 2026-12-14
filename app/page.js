@@ -17,6 +17,8 @@ import BadgeTicker from '@/components/BadgeTicker';
 
 export const dynamic = 'force-dynamic';
 const SUB = { 'App Premium': 'apps', Streaming: 'movie', Kerja: 'work', Belajar: 'study', Musik: 'music' };
+const DEFAULT_MARQUEE_LOGOS = ['Sobat Premium', 'Universitas Bina Sarana Informatika', 'Tokko Marketplace', 'YouTube Music', 'Spotify', 'CapCut', 'Canva', 'Bstation']
+  .map((name, index) => ({ id: `default-logo-${index}`, name, link: '/produk', media: { type: 'image', src: '/media/logo.webp' } }));
 const DOODLE = <svg viewBox="0 0 120 120" fill="none" stroke="#141824" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 70c10-30 30-40 45-25s-5 35 15 40 25-25 25-25" /><path d="M78 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F8D34A" /><circle cx="28" cy="30" r="8" fill="#F2A7CF" /></svg>;
 
 export default async function Home() {
@@ -27,7 +29,8 @@ export default async function Home() {
   const promos = d.vouchers.filter(v => v.active && !v.ownerId && v.showHome !== false && (!v.expires || new Date(v.expires + 'T23:59:59+07:00') >= today) && (!v.quota || v.used < v.quota))
     .map(v => ({ t: 'Pakai kode', o: v.code, a: (v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`) + (v.productId ? ` untuk ${d.products.find(p => p.id === v.productId)?.title || 'produk tertentu'}` : '') }));
   const cats = [...new Set(d.products.map(p => p.category))].slice(0, 5);
-  const logos = d.logos.filter(l => l.media?.src);
+  const savedLogos = d.logos.filter(l => l.media?.src);
+  const logos = savedLogos.length ? savedLogos : DEFAULT_MARQUEE_LOGOS;
   const paymentMarks = (h.paymentMarks || []).filter(mark => mark.media?.src);
   const row = n => Array.from({ length: Math.max(2, Math.ceil(12 / Math.max(1, logos.length))) * 2 }, () => logos).flat().slice(0, n);
   const streak = u ? streakOf(structuredClone(u)) : null;
@@ -64,13 +67,14 @@ export default async function Home() {
         <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
       </section>
 
-      {logos.length > 0 && <div className="mq" aria-label="Layanan dan mitra">
-        {[0, 1].map(r => <div key={r} className={'mq-row' + (r ? ' rev' : '')}>{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
+      {badgeProgress.length > 0 && <section className="section badge-shelf" style={{ paddingTop: 0 }}><div className="wrap"><div className="sec-head badge-shelf-heading"><div className="left"><Split className="h2" text="Badge Sobat" /></div></div></div></section>}
+      {(logos.length > 0 || badgeProgress.length > 0) && <div className="mq" aria-label="Logo dan badge Sobat">
+        {logos.length > 0 && <div className="mq-row">{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
           <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={l.media.src} alt={l.name} loading="lazy" /></span><span className="lbl">{l.name}</span></Link>
-          <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>)}
+          <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>}
+        <BadgeTicker badges={badgeProgress} userId={u?.id} />
       </div>}
 
-      <BadgeTicker badges={badgeProgress} userId={u?.id} />
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><StreakCard streak={streak} loggedIn={!!u} target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers} /></div></section>
 
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
