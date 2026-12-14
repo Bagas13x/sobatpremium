@@ -18,6 +18,7 @@ export const GET = handle(async () => {
 });
 const media = cleanMedia;
 const link = (l, d = '/') => isSafeLink(l) ? l : d;
+const optionalLink = value => { const url = str(value, 300); return url ? link(url, '') : ''; };
 export const PUT = handle(async req => {
   const a = await requireAdmin(); const b = await body(req);
   await update(d => {
@@ -33,7 +34,14 @@ export const PUT = handle(async req => {
     }
     if (b.settings) {
       const s = b.settings;
-      Object.assign(d.settings, { storeName: str(s.storeName, 60) || 'Sobat Premium', tax: num(s.tax, 0, 1e6), waAdmin: String(s.waAdmin || '').replace(/\D/g, '').slice(0, 16), founder: str(s.founder, 60), founderName: str(s.founderName, 60), expireMin: num(s.expireMin, 1, 120), menuLabel: str(s.menuLabel, 60), rewardValue: num(s.rewardValue, 1000, 1e7), rewardTarget: num(s.rewardTarget, 2, 30) });
+      Object.assign(d.settings, {
+        storeName: str(s.storeName, 60) || 'Sobat Premium', tax: num(s.tax, 0, 1e6), waAdmin: String(s.waAdmin || '').replace(/\D/g, '').slice(0, 16), founder: str(s.founder, 60), founderName: str(s.founderName, 60), expireMin: num(s.expireMin, 1, 120), menuLabel: str(s.menuLabel, 60), rewardValue: num(s.rewardValue, 1000, 1e7), rewardTarget: num(s.rewardTarget, 2, 30),
+        footerDescription: str(s.footerDescription ?? d.settings.footerDescription, 300), footerDescriptionUrl: s.footerDescriptionUrl === undefined ? d.settings.footerDescriptionUrl || '' : optionalLink(s.footerDescriptionUrl),
+        footerPrivacyLabel: str(s.footerPrivacyLabel ?? d.settings.footerPrivacyLabel, 120), footerPrivacyUrl: s.footerPrivacyUrl === undefined ? d.settings.footerPrivacyUrl || '/privasi' : optionalLink(s.footerPrivacyUrl),
+        footerBigText: str(s.footerBigText ?? d.settings.footerBigText, 80), footerBigUrl: s.footerBigUrl === undefined ? d.settings.footerBigUrl || '' : optionalLink(s.footerBigUrl),
+        footerCopyrightText: str(s.footerCopyrightText ?? d.settings.footerCopyrightText, 80), footerCopyrightUrl: s.footerCopyrightUrl === undefined ? d.settings.footerCopyrightUrl || '' : optionalLink(s.footerCopyrightUrl),
+        footerLocationText: str(s.footerLocationText ?? d.settings.footerLocationText, 120), footerLocationUrl: s.footerLocationUrl === undefined ? d.settings.footerLocationUrl || '' : optionalLink(s.footerLocationUrl)
+      });
     }
     logAct(d, a.id, 'Admin memperbarui pengaturan situs');
   });

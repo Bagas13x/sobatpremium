@@ -456,6 +456,8 @@ footer.site{background:var(--blue);color:#fff;margin-top:40px;border-radius:var(
 .foot-grid h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:12px}
 .foot-grid a{display:block;padding:5px 0;font-weight:500;opacity:.92}
 .foot-grid a:hover{opacity:1;text-decoration:underline}
+.site .footer-content-link{text-decoration:underline;text-underline-offset:3px}
+.site .foot-big .footer-content-link{color:inherit}
 .foot-big{font-family:var(--f-display);font-weight:700;font-size:clamp(48px,11.5vw,180px);line-height:.85;letter-spacing:-.03em;margin-top:40px;color:var(--cream);white-space:nowrap}
 .foot-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.25);padding-top:20px;margin-top:26px;font-size:13px;opacity:.85}
 .foot-location{display:flex;align-items:center;gap:8px;line-height:1.35}

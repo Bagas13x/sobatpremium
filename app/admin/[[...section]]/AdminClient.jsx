@@ -57,11 +57,48 @@ export default function AdminClient({ section, meId }) {
   if (d) {
     const C = configs(d)[sec];
     const Sec = { dashboard: Dashboard, user: Users, badge: BadgeAdmin, order: Orders, testimoni: Testi, privasi: Privacy, foto: Photos, stok: AutoStock, homepage: Homepage, pembayaran: Payment, preview: Preview }[sec];
-    body = sec === 'badge' ? <BadgeAdmin key={sec} d={d} reload={done} head={head} /> : C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
+    body = sec === 'badge' ? <BadgeAdmin key={sec} d={d} reload={done} head={head} /> : sec === 'footer' ? <FooterAdmin key={sec} d={d} reload={done} head={head} /> : C ? <CrudSection key={sec} cfg={C} items={d[C.col]} reload={done} head={head} /> : <Sec key={sec} d={d} reload={done} head={head} meId={meId} />;
   } else if (loadError) body = <div className="panel"><p>Data admin gagal dimuat: {loadError}</p><button type="button" className="btn btn-blue btn-sm" onClick={reload}>Coba lagi</button></div>;
   return <div className="wrap"><div className="admin">
     <aside className="side" data-lenis-prevent><h5>NAVIGASI ADMIN</h5>{SIDE.map(([k, t, s]) => <Link key={k} href={`/admin/${k}`} className={k === sec ? 'on' : ''}><b>{t}</b><small>{s}</small></Link>)}</aside>
     <section className="adm-main">{body}</section></div></div>;
+}
+
+const FOOTER_DEFAULTS = {
+  footerDescription: 'Pilih aplikasi premium buat kuliah, kerja, atau hiburan. Bayar pakai QRIS, lalu cek detailnya di halaman pesanan.', footerDescriptionUrl: '',
+  footerPrivacyLabel: 'Kebijakan Privasi & Sertifikasi Layanan', footerPrivacyUrl: '/privasi',
+  footerBigText: 'Sobat Premium', footerBigUrl: '',
+  footerCopyrightText: 'Sobat Premium', footerCopyrightUrl: '',
+  footerLocationText: 'Universitas Bina Sarana Informatika', footerLocationUrl: ''
+};
+function FooterAdmin({ d, reload, head }) {
+  const [values, setValues] = useState(() => ({ ...FOOTER_DEFAULTS, ...d.settings }));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setValues({ ...FOOTER_DEFAULTS, ...d.settings }); }, [d.settings]);
+  const set = key => event => setValues(current => ({ ...current, [key]: event.target.value }));
+  const save = async event => {
+    event.preventDefault(); setBusy(true);
+    try { await api('/api/admin/site', { method: 'PUT', body: { settings: values } }); toast('Konten footer disimpan.', 'ok'); reload(); }
+    catch (error) { toast(error.message, 'err'); }
+    finally { setBusy(false); }
+  };
+  const input = (key, label, placeholder = '') => <div className="field"><label htmlFor={`footer-${key}`}>{label}</label><input className="input" id={`footer-${key}`} value={values[key] ?? ''} placeholder={placeholder} onChange={set(key)} /></div>;
+  const textarea = (key, label) => <div className="field"><label htmlFor={`footer-${key}`}>{label}</label><textarea className="textarea" id={`footer-${key}`} value={values[key] ?? ''} onChange={set(key)} /></div>;
+  return <>{head('Footer')}
+    <form onSubmit={save} className="panel form-stack">
+      <h3 className="h3">Teks dan tautan footer</h3>
+      <div className="grid-2">
+        {textarea('footerDescription', 'Deskripsi')}{input('footerDescriptionUrl', 'Link deskripsi (opsional)', 'https://... atau /halaman')}
+        {input('footerPrivacyLabel', 'Teks kebijakan privasi')}{input('footerPrivacyUrl', 'Link kebijakan privasi (opsional)', 'https://... atau /halaman')}
+        {input('footerBigText', 'Judul besar footer')}{input('footerBigUrl', 'Link judul besar (opsional)', 'https://... atau /halaman')}
+        {input('footerCopyrightText', 'Teks hak cipta')}{input('footerCopyrightUrl', 'Link hak cipta (opsional)', 'https://... atau /halaman')}
+        {input('footerLocationText', 'Teks lokasi')}{input('footerLocationUrl', 'Link lokasi (opsional)', 'https://... atau /halaman')}
+      </div>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>Kosongkan URL agar teks tampil biasa. Teks dengan URL valid akan menjadi tautan bergaris bawah.</p>
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button className="btn btn-blue" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan teks footer'}</button></div>
+    </form>
+    <CrudSection cfg={configs(d).footer} items={d.footerLinks || []} reload={reload} head={head} />
+  </>;
 }
 
 function Dashboard({ d, head }) {

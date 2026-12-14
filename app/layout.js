@@ -41,7 +41,7 @@ export default async function RootLayout({ children }) {
         </div>}
         <Header menu={d.menu} label={d.settings.menuLabel} storeName={d.settings.storeName} />
         <main id="view">{children}</main>
-        <Gate hideOn={['/admin', '/struk']}><Footer links={d.footerLinks} storeName={d.settings.storeName} /></Gate>
+        <Gate hideOn={['/admin', '/struk']}><Footer links={d.footerLinks} storeName={d.settings.storeName} settings={d.settings} /></Gate>
         <Suspense fallback={null}><PageFX /><FirebaseAnalytics /></Suspense>
         <PWARegister />
         <SiteInteractionGuard />
