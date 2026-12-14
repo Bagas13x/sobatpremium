@@ -20,7 +20,7 @@ const targetLabel = badge => badge.unit === 'rupiah'
   ? `Rp${badge.threshold.toLocaleString('id-ID')}`
   : `${badge.threshold} ${badge.unit}`;
 
-export function BadgeMark({ badge, locked = false, compact = false, href, tabIndex, fullTooltip = false }) {
+export function BadgeMark({ badge, locked = false, compact = false, href, tabIndex, fullTooltip = false, iconOnly = false, ariaHidden = false }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(null);
   const wrap = useRef(null), trigger = useRef(null), tooltip = useRef(null);
@@ -61,9 +61,9 @@ export function BadgeMark({ badge, locked = false, compact = false, href, tabInd
   ) : null;
   const content = badge.media?.src ? <img className="honor-badge-photo honor-badge-visual" src={badge.media.src} alt="" /> : <svg className="honor-badge-visual" viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" /><path className="badge-glyph" d="M14 4.5c5.25 0 9.5 4.25 9.5 9.5s-4.25 9.5-9.5 9.5S4.5 19.25 4.5 14 8.75 4.5 14 4.5Z" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>;
   const labelNode = <span className="honor-badge-label" aria-hidden="true"><span className="honor-badge-label-track"><span>{label}</span><span>{label}</span></span></span>;
-  const triggerProps = { ref: trigger, tabIndex, className: `honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}`, 'data-motion': motion, 'aria-label': `${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`, 'aria-expanded': open, 'aria-describedby': open ? tooltipId : undefined, onKeyDown: event => { if (event.key === 'Escape') setOpen(false); } };
-  return <span ref={wrap} className="honor-badge-wrap" data-open={open} style={{ '--badge-color': badge.color, '--badge-label-width': `${Math.min(112, Math.max(32, label.length * 6))}px` }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!wrap.current?.contains(document.activeElement)) setOpen(false); }} onFocusCapture={() => setOpen(true)} onBlurCapture={event => { if (!event.currentTarget.matches(':hover')) setOpen(false); }}>
-    {href ? <Link {...triggerProps} href={href}>{content}{labelNode}</Link> : <button {...triggerProps} type="button" onClick={() => setOpen(true)}>{content}{labelNode}</button>}
+  const triggerProps = { ref: trigger, tabIndex, className: `honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}${iconOnly ? ' icon-only' : ''}`, 'data-motion': motion, 'aria-label': `${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`, 'aria-expanded': open, 'aria-describedby': open ? tooltipId : undefined, onKeyDown: event => { if (event.key === 'Escape') setOpen(false); } };
+  return <span ref={wrap} className="honor-badge-wrap" data-open={open} aria-hidden={ariaHidden || undefined} style={{ '--badge-color': badge.color, '--badge-label-width': `${Math.min(112, Math.max(32, label.length * 6))}px` }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!wrap.current?.contains(document.activeElement)) setOpen(false); }} onFocusCapture={() => setOpen(true)} onBlurCapture={event => { if (!event.currentTarget.matches(':hover')) setOpen(false); }}>
+    {href ? <Link {...triggerProps} href={href}>{content}{!iconOnly && labelNode}</Link> : <button {...triggerProps} type="button" onClick={() => setOpen(true)}>{content}{!iconOnly && labelNode}</button>}
     {tooltipNode}
   </span>;
 }
