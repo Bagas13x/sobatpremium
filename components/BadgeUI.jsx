@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { api, toast } from '@/lib/client';
 
@@ -20,14 +21,49 @@ const targetLabel = badge => badge.unit === 'rupiah'
 
 export function BadgeMark({ badge, locked = false, compact = false }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState(null);
+  const wrap = useRef(null), trigger = useRef(null), tooltip = useRef(null);
   const tooltipId = useId();
   const earned = badge.earned && !locked;
-  return <span className="honor-badge-wrap" data-open={open} style={{ '--badge-color': badge.color }}>
-    <button type="button" className={`honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}`} aria-label={`${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`} aria-expanded={open} aria-describedby={open ? tooltipId : undefined} onClick={() => setOpen(value => !value)}>
-      {badge.media?.src ? <img className="honor-badge-photo" src={badge.media.src} alt="" /> : <svg viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" /><path className="badge-glyph" d="M14 4.5c5.25 0 9.5 4.25 9.5 9.5s-4.25 9.5-9.5 9.5S4.5 19.25 4.5 14 8.75 4.5 14 4.5Z" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>}
-      <span className="honor-badge-label">{badge.label || badge.name.slice(0, 14).toUpperCase()}</span>
+  const label = badge.label || badge.name.slice(0, 14).toUpperCase();
+  const motion = GLYPHS[badge.icon] ? badge.icon : 'star';
+  const description = String(badge.description || badge.name).replace(/\s+/g, ' ').trim();
+  const shortDescription = description.length > 88 ? `${description.slice(0, 85).trimEnd()}...` : description;
+  useEffect(() => {
+    if (!open) { setPosition(null); return; }
+    const place = () => {
+      const anchor = trigger.current?.getBoundingClientRect(), bubble = tooltip.current?.getBoundingClientRect();
+      if (!anchor || !bubble) return;
+      const edge = 10, gap = 8;
+      const maxLeft = Math.max(edge, window.innerWidth - bubble.width - edge);
+      const left = Math.max(edge, Math.min(maxLeft, anchor.left + (anchor.width - bubble.width) / 2));
+      const maxTop = Math.max(edge, window.innerHeight - bubble.height - edge);
+      const above = anchor.top - bubble.height - gap;
+      const top = above >= edge ? above : Math.min(maxTop, anchor.bottom + gap);
+      setPosition({ left, top });
+    };
+    const frame = requestAnimationFrame(place);
+    const closeOutside = event => { if (!wrap.current?.contains(event.target)) setOpen(false); };
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      document.removeEventListener('pointerdown', closeOutside, true);
+    };
+  }, [open]);
+  const tooltipNode = open && typeof document !== 'undefined' ? createPortal(
+    <span ref={tooltip} className="honor-badge-tooltip" id={tooltipId} role="tooltip" aria-hidden={!position} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}>{shortDescription}</span>,
+    document.body
+  ) : null;
+  return <span ref={wrap} className="honor-badge-wrap" data-open={open} style={{ '--badge-color': badge.color, '--badge-label-width': `${Math.min(112, Math.max(32, label.length * 6))}px` }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!wrap.current?.contains(document.activeElement)) setOpen(false); }} onFocusCapture={() => setOpen(true)} onBlurCapture={event => { if (!event.currentTarget.matches(':hover')) setOpen(false); }}>
+    <button ref={trigger} type="button" className={`honor-badge${earned ? ' earned' : ' locked'}${compact ? ' compact' : ''}`} data-motion={motion} aria-label={`${badge.name}. ${earned ? 'Terbuka' : 'Terkunci'}. ${badge.description}`} aria-expanded={open} aria-describedby={open ? tooltipId : undefined} onClick={() => setOpen(true)} onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
+      {badge.media?.src ? <img className="honor-badge-photo honor-badge-visual" src={badge.media.src} alt="" /> : <svg className="honor-badge-visual" viewBox="0 0 28 28" aria-hidden="true"><circle className="badge-disc" cx="14" cy="14" r="12" /><path className="badge-glyph" d="M14 4.5c5.25 0 9.5 4.25 9.5 9.5s-4.25 9.5-9.5 9.5S4.5 19.25 4.5 14 8.75 4.5 14 4.5Z" />{GLYPHS[badge.icon] || GLYPHS.star}</svg>}
+      <span className="honor-badge-label" aria-hidden="true"><span className="honor-badge-label-track"><span>{label}</span><span>{label}</span></span></span>
     </button>
-    <span className="honor-badge-tooltip" id={tooltipId} role="tooltip"><b>{badge.name}</b><span>{badge.description}</span>{badge.progress !== undefined && <small>{earned ? (badge.manuallyAwarded && badge.progress < badge.threshold ? 'Diberikan admin' : 'Terbuka') : `${valueLabel(badge)} / ${targetLabel(badge)}`}</small>}</span>
+    {tooltipNode}
   </span>;
 }
 

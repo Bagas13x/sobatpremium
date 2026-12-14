@@ -736,9 +736,18 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .honor-badge{min-width:0;height:23px;padding:2px 7px 2px 3px;border:1px solid color-mix(in srgb,var(--badge-color) 45%,white);border-radius:999px;background:color-mix(in srgb,var(--badge-color) 9%,white);display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--badge-color);transition:transform .2s ease,filter .2s ease}
 .honor-badge svg{width:16px;height:16px;flex:none;overflow:visible}
 .honor-badge-photo{width:16px;height:16px;border:1px solid var(--badge-color);border-radius:50%;object-fit:cover;flex:none}
-.honor-badge-label{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--badge-color);font-size:9px;font-weight:800;line-height:1;text-transform:uppercase}
+.honor-badge-label{display:block;width:var(--badge-label-width);max-width:112px;overflow:hidden;white-space:nowrap;color:var(--badge-color);font-size:9px;font-weight:800;line-height:1;text-transform:uppercase}
+.honor-badge-label-track{display:flex;width:max-content}
+.honor-badge-label-track>span{flex:none;padding-right:14px}
+.honor-badge:hover .honor-badge-label-track,.honor-badge:focus-visible .honor-badge-label-track{animation:honor-badge-label-loop 5s linear infinite}
 .honor-badge .badge-disc{fill:color-mix(in srgb,var(--badge-color) 18%,white);stroke:var(--badge-color);stroke-width:1.2}
 .honor-badge .badge-glyph,.honor-badge>svg>path{fill:none;stroke:var(--badge-color);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.honor-badge-visual{transform-origin:center}
+.honor-badge[data-motion="flame"] .honor-badge-visual{animation:honor-badge-flame 2.1s ease-in-out infinite}
+.honor-badge[data-motion="crown"] .honor-badge-visual{animation:honor-badge-crown 3s ease-in-out infinite}
+.honor-badge[data-motion="chat"] .honor-badge-visual{animation:honor-badge-chat 2.7s ease-in-out infinite}
+.honor-badge[data-motion="medal"] .honor-badge-visual{animation:honor-badge-medal 3.4s ease-in-out infinite}
+.honor-badge[data-motion="star"] .honor-badge-visual{animation:honor-badge-star 2.9s ease-in-out infinite}
 .honor-badge.earned{animation:honor-badge-bounce .72s var(--ease-bounce) both}
 .honor-badge.earned:hover,.honor-badge.earned:focus-visible{transform:translateY(-2px) scale(1.13);filter:drop-shadow(0 3px 4px color-mix(in srgb,var(--badge-color) 35%,transparent))}
 .honor-badge.locked{filter:grayscale(1);opacity:.48}
@@ -747,11 +756,14 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .honor-badge.compact .honor-badge-photo{width:14px;height:14px}
 .honor-badge.compact .honor-badge-label{font-size:8px}
 @keyframes honor-badge-bounce{0%{transform:scale(.72)}45%{transform:scale(1.22)}70%{transform:scale(.94)}100%{transform:scale(1)}}
-.honor-badge-tooltip{display:none;position:absolute;z-index:40;left:50%;bottom:calc(100% + 9px);width:max-content;max-width:220px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 10px 24px rgba(20,24,36,.16);transform:translateX(-50%);font-size:12px;line-height:1.4;pointer-events:none}
-.honor-badge-tooltip b,.honor-badge-tooltip span,.honor-badge-tooltip small{display:block}
-.honor-badge-tooltip span{margin-top:3px;color:var(--muted)}
-.honor-badge-tooltip small{margin-top:5px;font-weight:700;color:var(--badge-color)}
-.honor-badge-wrap:hover .honor-badge-tooltip,.honor-badge-wrap:focus-within .honor-badge-tooltip,.honor-badge-wrap[data-open=true] .honor-badge-tooltip{display:block}
+@keyframes honor-badge-label-loop{to{transform:translateX(-50%)}}
+@keyframes honor-badge-flame{0%,100%{transform:translateY(1px) scale(.96)}50%{transform:translateY(-1px) scale(1.08)}}
+@keyframes honor-badge-crown{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1px) rotate(4deg)}}
+@keyframes honor-badge-chat{0%,78%,100%{transform:scale(1)}84%{transform:scale(1.14)}}
+@keyframes honor-badge-medal{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes honor-badge-star{0%,100%{transform:rotate(-8deg) scale(.96);filter:brightness(.95)}50%{transform:rotate(8deg) scale(1.08);filter:brightness(1.18)}}
+.honor-badge-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(220px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 10px 24px rgba(20,24,36,.2);font-size:12px;line-height:1.45;text-align:center;overflow-wrap:anywhere;pointer-events:none;animation:honor-badge-tooltip-in .16s ease-out both}
+@keyframes honor-badge-tooltip-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .badge-progress-panel{margin-top:18px}
 .badge-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .badge-progress-heading p{margin-top:3px;font-size:13px}
@@ -785,7 +797,7 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .badge-claim-details{display:grid;gap:3px;flex:1;min-width:0;font-size:13px}
 .badge-claim-details>span{font-size:11px;color:var(--muted)}
 .badge-claim-actions{display:flex;gap:6px}
-@media(prefers-reduced-motion:reduce){.honor-badge.earned{animation:none}.honor-badge,.badge-meter span{transition:none}}
+@media(prefers-reduced-motion:reduce){.honor-badge.earned,.honor-badge-visual,.honor-badge-label-track,.honor-badge-tooltip{animation:none!important}.honor-badge,.badge-meter span{transition:none}}
 @media(max-width:640px){.badge-claim-row{align-items:flex-start;flex-wrap:wrap}.badge-claim-actions{margin-left:auto}}
 .t-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
 .lightbox{position:fixed;inset:0;z-index:500;background:rgba(10,12,18,.88);display:grid;place-items:center;padding:20px}
