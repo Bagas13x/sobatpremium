@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { IStar, IUp, IDown, IBubble, IEye } from './Icons';
 import { api, toast } from '@/lib/client';
 import { fmtD } from '@/lib/format';
+import { BadgeMarks } from './BadgeUI';
 
 export function Stars({ n }) { return <span className="stars" aria-label={`${n} bintang`}>{[0, 1, 2, 3, 4].map(i => <span key={i} style={{ opacity: i < n ? 1 : .2 }}><IStar /></span>)}</span>; }
 export default function TestiCard({ t, me, full = false }) {
@@ -25,7 +26,7 @@ export default function TestiCard({ t, me, full = false }) {
   return (
     <>
       <article className={'card tcard' + (full ? '' : ' reveal')}>
-        <div className="who"><img src={t.avatar || '/pwa-512.png'} alt="" /><div><b>{t.author}</b><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
+        <div className="who"><img src={t.avatar || '/pwa-512.png'} alt="" /><div className="who-copy"><span className="testimonial-identity"><b>{t.author}</b>{t.admin && <svg className="verified-check" viewBox="0 0 20 20" role="img" aria-label="Admin terverifikasi"><circle cx="10" cy="10" r="9" /><path d="m5.5 10.2 3 3 6-6.4" /></svg>}<BadgeMarks badges={t.badges || []} compact /></span><small>{fmtD(t.createdAt)}{t.productTitle ? ' · ' + t.productTitle : ''}</small></div></div>
         {t.rating ? <Stars n={t.rating} /> : null}
         <div className="rich" style={{ marginTop: 8 }} dangerouslySetInnerHTML={{ __html: t.html }} />
         {t.photos.length > 0 && <div className={'t-photos' + (t.photos.length === 1 ? ' one' : '')}>{t.photos.map(p => <img key={p} src={p} alt="Foto testimoni" loading="lazy" onClick={() => setZoom(p)} />)}</div>}
