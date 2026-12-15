@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic';
 export const GET = handle(async req => {
   const ids = (new URL(req.url).searchParams.get('ids') || '').split(',').filter(Boolean);
   const data = await db();
-  return ok({ products: data.products.filter(p => !ids.length || ids.includes(p.id)).map(product => ({ id: product.id, title: product.title, category: product.category, price: product.price, stock: availableStock(data, product), autoStock: hasAutoStock(data, product.id), duration: product.duration, media: product.media })) });
+  return ok({ products: data.products.filter(p => !p.hidden && (!ids.length || ids.includes(p.id))).map(product => ({ id: product.id, title: product.title, category: product.category, price: product.price, stock: availableStock(data, product), autoStock: hasAutoStock(data, product.id), duration: product.duration, media: product.media })) });
 });

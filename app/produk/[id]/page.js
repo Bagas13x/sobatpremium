@@ -10,14 +10,14 @@ import TestiCard from '@/components/TestiCard';
 import { ProductCard } from '@/components/Cards';
 import BuyBox from './BuyBox';
 import { availableStock } from '@/lib/auto-stock';
-export async function generateMetadata({ params }) { const { id } = await params; const x = (await db()).products.find(i => i.id === id); return { title: x?.title || 'Sobat Premium' }; }
+export async function generateMetadata({ params }) { const { id } = await params; const x = (await db()).products.find(i => i.id === id && !i.hidden); return { title: x?.title || 'Sobat Premium' }; }
 export default async function Page({ params }) {
-  const { id } = await params; const d = (await db()); const p = d.products.find(x => x.id === id); if (!p) notFound();
+  const { id } = await params; const d = (await db()); const p = d.products.find(x => x.id === id && !x.hidden); if (!p) notFound();
   const stock = availableStock(d, p);
   const u = await currentUser();
   const v = d.vouchers.find(x => x.id === p.voucherId && x.active && !x.ownerId);
   const testi = d.testimonials.filter(t => t.productId === p.id && t.status === 'tampil');
-  const rel = d.products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 3);
+  const rel = d.products.filter(x => !x.hidden && x.category === p.category && x.id !== p.id).slice(0, 3);
   return (
     <div className="wrap" style={{ paddingTop: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, margin: '10px 0 22px' }}><Link href="/produk" className="btn btn-ghost">Balik ke katalog</Link><Link href="/troli" className="btn btn-blue">Buka troli</Link></div>

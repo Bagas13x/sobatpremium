@@ -24,12 +24,13 @@ const DOODLE = <svg viewBox="0 0 120 120" fill="none" stroke="#141824" strokeWid
 
 export default async function Home() {
   const d = (await db()), h = d.home, u = await currentUser();
-  const hero = d.products.find(p => p.hero) || d.products[0];
-  const best = [...d.products].sort((a, b) => (b.best - a.best) || (b.sold - a.sold)).slice(0, 6);
+  const visibleProducts = d.products.filter(p => !p.hidden);
+  const hero = visibleProducts.find(p => p.hero) || visibleProducts[0];
+  const best = [...visibleProducts].sort((a, b) => (b.best - a.best) || (b.sold - a.sold)).slice(0, 6);
   const today = new Date();
-  const promos = d.vouchers.filter(v => v.active && !v.ownerId && v.showHome !== false && (!v.expires || new Date(v.expires + 'T23:59:59+07:00') >= today) && (!v.quota || v.used < v.quota))
+  const promos = d.vouchers.filter(v => v.active && !v.ownerId && v.showHome !== false && (!v.productId || visibleProducts.some(p => p.id === v.productId)) && (!v.expires || new Date(v.expires + 'T23:59:59+07:00') >= today) && (!v.quota || v.used < v.quota))
     .map(v => ({ t: 'Pakai kode', o: v.code, a: (v.type === 'percent' ? `hemat ${v.value}%` : `hemat ${rp(v.value)}`) + (v.productId ? ` untuk ${d.products.find(p => p.id === v.productId)?.title || 'produk tertentu'}` : '') }));
-  const cats = [...new Set(d.products.map(p => p.category))].slice(0, 5);
+  const cats = [...new Set(visibleProducts.map(p => p.category))].slice(0, 5);
   const savedLogos = d.logos.filter(l => l.media?.src);
   const logos = savedLogos.length ? savedLogos : DEFAULT_MARQUEE_LOGOS;
   const paymentMarks = (h.paymentMarks || []).filter(mark => mark.media?.src);

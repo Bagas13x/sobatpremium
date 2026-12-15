@@ -93,6 +93,13 @@ export function CrudSection({ cfg, items, reload, head }) {
     try { await api(`/api/admin/${cfg.col}`, { method: 'POST', body }); toast('Produk berhasil diduplikat', 'ok'); reload(); }
     catch (e) { toast(e.message, 'err'); }
   };
+  const toggleVisibility = async x => {
+    try {
+      await api(`/api/admin/${cfg.col}/${x.id}`, { method: 'PUT', body: { hidden: !x.hidden } });
+      toast(x.hidden ? 'Produk ditampilkan' : 'Produk disembunyikan', 'ok');
+      reload();
+    } catch (e) { toast(e.message, 'err'); }
+  };
   const move = async (x, d) => { await api(`/api/admin/${cfg.col}/${x.id}`, { method: 'PUT', body: { move: d } }); reload(); };
   return <>
     {head(cfg.title, <><input className="input pill" style={{ height: 44, width: 220 }} placeholder="Cari..." value={q} onChange={e => setQ(e.target.value)} /><button className="btn btn-blue btn-sm" onClick={() => setEdit({})}><IPlus /> {cfg.add}</button></>)}
@@ -101,7 +108,7 @@ export function CrudSection({ cfg, items, reload, head }) {
     <div className="tbl-wrap"><table className="tbl"><thead><tr>{cfg.cols.map(([h]) => <th key={h}>{h}</th>)}<th /></tr></thead>
       <tbody>{rows.length ? rows.map((x, i) => <tr key={x.id}>{cfg.cols.map(([h, f]) => <td key={h}>{f(x)}</td>)}<td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
         {cfg.order && <><button className="btn btn-soft btn-xs" disabled={!i} onClick={() => move(x, -1)}>Naik</button> <button className="btn btn-soft btn-xs" disabled={i === rows.length - 1} onClick={() => move(x, 1)}>Turun</button> </>}
-        <button className="btn btn-soft btn-xs" onClick={() => setEdit(x)}><IEdit /> Edit</button> {cfg.duplicate && <button className="btn btn-soft btn-xs" onClick={() => duplicate(x)}>Duplikat</button>} <button className="btn btn-danger btn-xs" onClick={() => del(x)}>Hapus</button></td></tr>) : <tr><td colSpan={cfg.cols.length + 1} className="empty">Belum ada data</td></tr>}</tbody></table></div>
+        {cfg.visibility && <button className="btn btn-soft btn-xs" onClick={() => toggleVisibility(x)}>{x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>} <button className="btn btn-soft btn-xs" onClick={() => setEdit(x)}><IEdit /> Edit</button> {cfg.duplicate && <button className="btn btn-soft btn-xs" onClick={() => duplicate(x)}>Duplikat</button>} <button className="btn btn-danger btn-xs" onClick={() => del(x)}>Hapus</button></td></tr>) : <tr><td colSpan={cfg.cols.length + 1} className="empty">Belum ada data</td></tr>}</tbody></table></div>
     {edit && <CrudForm cfg={cfg} item={edit.id ? edit : null} onClose={() => setEdit(null)} onDone={() => { setEdit(null); reload(); }} />}
   </>;
 }

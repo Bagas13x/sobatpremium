@@ -9,7 +9,7 @@ export default async function Page({ searchParams }) {
   return (
     <div className="wrap">
       <div className="page-head"><Split as="h1" className="h1" text="Semua Layanan" /></div>
-      <ProductsClient products={d.products.map(p => ({ ...p, stock: availableStock(d, p), voucher: pv[p.voucherId] || null }))} initialCat={sp?.k || 'Semua'} />
+      <ProductsClient products={d.products.filter(p => !p.hidden).map(p => ({ ...p, stock: availableStock(d, p), voucher: pv[p.voucherId] || null }))} initialCat={sp?.k || 'Semua'} />
     </div>
   );
 }

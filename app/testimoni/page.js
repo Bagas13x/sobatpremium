@@ -12,7 +12,7 @@ export default async function Page() {
     <div className="wrap">
       <div className="page-head"><Split as="h1" className="h1" text="Testimoni" />
         <p className="muted" style={{ marginTop: 12, fontSize: 16 }}>{list.length} testimoni{avg ? ` · rata-rata ${avg.toFixed(1)} dari 5` : ''} · {list.reduce((a, t) => a + t.likes, 0)} suka</p></div>
-      <TestiClient list={list} me={u?.id || null} products={d.products.map(p => ({ id: p.id, title: p.title, category: p.category }))} />
+      <TestiClient list={list} me={u?.id || null} products={d.products.filter(p => !p.hidden).map(p => ({ id: p.id, title: p.title, category: p.category }))} />
     </div>
   );
 }

@@ -17,7 +17,9 @@ export const POST = handle(async req => {
   if (!b.agree) return fail('Centang persetujuan Pre-Order / pengembalian dana dulu');
   if (!u.phone) return fail('Lengkapi nomor WhatsApp di profil dulu');
   const o = await update(d => {
-    const q = quote(d, b.lines, b.voucher, u.id);
+    const lines = Array.isArray(b.lines) ? b.lines : [];
+    if (lines.some(line => !line || !d.products.some(product => product.id === line.pid && !product.hidden))) throw new Error('Produk tidak tersedia atau sudah disembunyikan');
+    const q = quote(d, lines, b.voucher, u.id);
     if (!q.items.length) throw new Error('Troli kosong');
     if (q.voucherErr) throw new Error(q.voucherErr);
     for (const item of q.items) if (hasAutoStock(d, item.pid) && item.qty > item.stock) throw new Error(`Stok otomatis ${item.title} tidak cukup. Sisa stok: ${item.stock}.`);
