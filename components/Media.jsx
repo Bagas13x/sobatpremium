@@ -1,5 +1,6 @@
 import { mediaDisplaySrc } from '@/lib/media-url';
 import DeferredVideo from './DeferredVideo';
+import MediaGallery from './MediaGallery';
 
 // Media aman untuk server & client: video loop, gambar, atau sampul inisial.
 const PALS = [['#3A55C4', '#F8D34A', '#fff'], ['#F2A7CF', '#27406B', '#141824'], ['#27406B', '#F2A7CF', '#fff'], ['#F8D34A', '#3A55C4', '#141824'], ['#D9452B', '#fff', '#fff'], ['#4295B0', '#F8D34A', '#fff']];
@@ -18,7 +19,7 @@ export function Cover({ title = 'SP', className = '' }) {
 export default function Media({ m, title = '', className = '', contain }) {
   const style = contain ? { objectFit: 'contain' } : undefined;
   if (m?.src && m.type === 'video') return <DeferredVideo className={className} src={mediaDisplaySrc(m.src)} style={style} />;
-  if (Array.isArray(m?.photos) && m.photos.length > 1) return <div className={`media-gallery ${className}`.trim()}>{m.photos.slice(0, 2).map((src, i) => <img key={src} src={mediaDisplaySrc(src)} alt={title ? `${title} ${i + 1}` : ''} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={style} />)}</div>;
+  if (Array.isArray(m?.photos) && m.photos.length > 1) return <MediaGallery photos={m.photos.map(mediaDisplaySrc)} title={title} className={className} style={style} />;
   // eslint-disable-next-line @next/next/no-img-element
   if (m?.src) return <img className={className} src={mediaDisplaySrc(m.src)} alt={title} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={style} />;
   return <Cover title={title} className={className} />;

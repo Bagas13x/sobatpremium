@@ -528,8 +528,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .kpi.blue{background:var(--blue);color:#fff;border-color:var(--blue)}.kpi.blue .k{color:rgba(255,255,255,.8)}.kpi.blue .v{color:#fff}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .media-drop{border:2px dashed #C9CDDB;border-radius:20px;padding:16px;display:flex;gap:16px;align-items:center;background:#FAFBFE;cursor:pointer}
-.media-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%;height:100%;overflow:hidden}
-.media-gallery img{width:100%;height:100%;min-width:0;object-fit:cover}
+.media-gallery{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.media-gallery::-webkit-scrollbar{display:none}
+.media-gallery img{flex:0 0 100%;width:100%;height:100%;min-width:100%;object-fit:cover;scroll-snap-align:start}
 .media-drop:hover{border-color:var(--blue)}
 .media-drop .pv{width:110px;height:84px;border-radius:14px;overflow:hidden;background:var(--blue-l);flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px}
 .media-drop .pv>*{width:100%;height:100%;object-fit:cover}
@@ -734,6 +735,12 @@ body.menu-open .burger .lines i:nth-child(3){transform:translateY(-6px) rotate(-
 .cmt-identity{display:grid;justify-items:start;gap:2px;min-width:0;max-width:100%}
 .cmt-identity-name{display:inline-flex;align-items:center;gap:5px;min-width:0}
 .cmt-thread+.cmt-thread{margin-top:8px}
+.cmt-photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cmt-photos img{width:clamp(92px,28vw,140px);height:auto;aspect-ratio:4/3;border-radius:12px;object-fit:cover;flex:none}
+.comment-photo-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comment-photo-thumb{position:relative;width:72px;height:60px;border-radius:10px;overflow:hidden;background:var(--blue-l)}
+.comment-photo-thumb img{width:100%;height:100%;object-fit:cover}
+.comment-photo-thumb button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(20,24,36,.75);color:#fff}
 .comment-reply-actions{display:flex;align-items:center;gap:10px;margin-top:6px}
 .comment-reply-button{color:var(--blue);font-size:12.5px;font-weight:700}
 .comment-reply-button:hover{text-decoration:underline}

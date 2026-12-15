@@ -7,6 +7,7 @@ import { commentCooldownRemaining } from '@/lib/comments';
 export const POST = handle(async (req, ctx) => {
   const u = await requireUser(); const { id } = await ctx.params; const b = await body(req); const text = str(b.text, 400), parentId = str(b.parentId, 100);
   if (!text) return fail('Komentar kosong');
+  const photos = (Array.isArray(b.photos) ? b.photos : []).filter(p => typeof p === 'string' && /^\/api\/media\/[\w-]+\.(jpg|jpeg|png|webp|gif)$/i.test(p)).slice(0, 2);
   const result = await update(d => {
     if (!d.testimonials.some(t => t.id === id)) return 'missing-testimonial';
     if (parentId && !d.comments.some(c => c.id === parentId && c.tid === id)) return 'missing-parent';
@@ -15,7 +16,7 @@ export const POST = handle(async (req, ctx) => {
       const remaining = commentCooldownRemaining(d.comments, u.id, now);
       if (remaining > 0) return { kind: 'cooldown', seconds: Math.ceil(remaining / 1000) };
     }
-    const comment = { id: sid(), tid: id, userId: u.id, text, parentId, at: now };
+    const comment = { id: sid(), tid: id, userId: u.id, text, parentId, photos, at: now };
     d.comments.push(comment); logAct(d, u.id, parentId ? 'Membalas komentar testimoni' : 'Mengomentari testimoni');
     return { kind: 'created' };
   });
