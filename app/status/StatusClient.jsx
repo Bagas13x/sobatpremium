@@ -14,7 +14,7 @@ function Order({ o, u, active, rewardValue }) {
     try {
       const r = await api(`/api/orders/${o.id}/confirm`, { method: 'POST', body: { note: ta.current.value } });
       ta.current.value = '';
-      const url = waLink('6285121579597', r.text);
+      const url = waLink('2685121579597', r.text);
       if (popup) popup.location.href = url;
       else window.location.href = url;
       router.refresh();
