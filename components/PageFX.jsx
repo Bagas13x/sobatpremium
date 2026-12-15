@@ -10,15 +10,19 @@ export default function PageFX() {
   const path = usePathname(), sp = useSearchParams();
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    let last = window.scrollY;
+    let last = window.scrollY, frame = 0;
+    const tb = document.getElementById('topbar');
     const onScroll = () => {
-      const scroll = window.scrollY;
-      const tb = document.getElementById('topbar');
-      if (tb) tb.style.transform = scroll > last && scroll > 160 ? 'translateY(-110%)' : '';
-      last = scroll;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const scroll = window.scrollY;
+        if (tb) tb.style.transform = scroll > last && scroll > 160 ? 'translateY(-110%)' : '';
+        last = scroll;
+        frame = 0;
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, []);
   useEffect(() => {
     let anchorFrame = 0;
@@ -30,12 +34,18 @@ export default function PageFX() {
     const run = () => {
       const scope = document;
       if (reduced) { document.querySelectorAll('.reveal').forEach(e => e.style.opacity = 1); return; }
+      let hasScrollTriggers = false;
       ctx.add(() => {
         document.querySelectorAll('.split:not([data-fx])').forEach(el => {
           el.dataset.fx = 1;
+          hasScrollTriggers = true;
           gsap.fromTo(el.querySelectorAll('.wi'), { yPercent: 115 }, { yPercent: 0, duration: .9, ease: 'power4.out', stagger: .07, scrollTrigger: { trigger: el, start: 'top 92%' } });
         });
-        document.querySelectorAll('[data-speed]:not([data-fx])').forEach(el => (el.dataset.fx = 1) && gsap.to(el, { yPercent: -parseFloat(el.dataset.speed) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+        document.querySelectorAll('[data-speed]:not([data-fx])').forEach(el => {
+          el.dataset.fx = 1;
+          hasScrollTriggers = true;
+          gsap.to(el, { yPercent: -parseFloat(el.dataset.speed) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
         document.querySelectorAll('[data-pop]:not([data-fx])').forEach((el, i) => (el.dataset.fx = 1) && gsap.fromTo(el, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .8, delay: .15 + i * .08, ease: 'power3.out' }));
       });
       scope.querySelectorAll('.reveal:not([data-shown])').forEach(el => {
@@ -44,7 +54,7 @@ export default function PageFX() {
       });
       // pengaman: elemen di layar tetap tampil walau observer belum jalan
       setTimeout(() => document.querySelectorAll('.reveal:not([data-shown])').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) { el.style.opacity = 1; el.dataset.shown = 1; } }), 1600);
-      ScrollTrigger.refresh();
+      if (hasScrollTriggers) ScrollTrigger.refresh();
     };
     const t = setTimeout(run, 60);
     // kartu baru yang dirender belakangan (filter, data client) ikut dianimasikan

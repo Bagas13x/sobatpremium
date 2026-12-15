@@ -5,15 +5,20 @@ import { firestoreEnabled } from '../lib/store/firestore.js';
 
 function fakeSupabase() {
   let state = null;
+  const selections = [];
   return {
     from() {
       const query = {
-        select() { return this; },
+        select(columns) { selections.push(columns); this.columns = columns; return this; },
         eq() { return this; },
-        async maybeSingle() { return { data: state && structuredClone(state), error: null }; }
+        async maybeSingle() {
+          const data = state && structuredClone(state);
+          return { data: this.columns === 'revision' && data ? { revision: data.revision } : data, error: null };
+        }
       };
       return query;
     },
+    selections,
     async rpc(name, args) {
       if (name === 'sp_save_state') {
         if (state) return { data: false, error: null };
@@ -58,6 +63,16 @@ test('Supabase adapter rejects stale writes and polls remote revisions', async (
 
   assert.deepEqual(await adapter.poll(), { users: [{ id: 'u1', role: 'admin' }] });
   await assert.rejects(adapter.commit(initial, { users: [] }), /berubah di proses lain/i);
+});
+
+test('Supabase adapter checks the revision without downloading an unchanged payload', async () => {
+  const client = fakeSupabase(), adapter = supabaseAdapter(client);
+  await adapter.saveAll({ products: [{ id: 'p1' }] });
+  await adapter.load();
+  client.selections.length = 0;
+
+  assert.equal(await adapter.poll(), null);
+  assert.deepEqual(client.selections, ['revision']);
 });
 
 test('configured Supabase stays primary unless local storage is explicitly selected', () => {

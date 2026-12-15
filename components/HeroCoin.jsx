@@ -16,7 +16,6 @@ export default function HeroCoin({ coin, hero }) {
     const iv = setInterval(() => { if (hover.current || document.hidden) return; set(true); setTimeout(() => !hover.current && set(false), 3200); }, sec);
     return () => clearInterval(iv);
   }, [coin?.interval]);
-  useEffect(() => { const v = stage.current?.querySelector('.coin-front video'); if (v && !flip) { v.play?.().catch(() => {}); } }, [flip]);
   const ring = ['SOBAT', 'PREMIUM', '•', 'HARGA', 'PELAJAR', '•', 'BELAJAR', '•', 'KERJA', '•', 'HIBURAN', '•'];
   const cols = ['#3A55C4', '#3A55C4', '#141824', '#F2A7CF', '#F2A7CF', '#141824', '#D9452B', '#141824', '#F8D34A', '#141824', '#3A55C4', '#141824'];
   return (
