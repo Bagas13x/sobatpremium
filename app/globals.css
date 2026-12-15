@@ -528,9 +528,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .kpi.blue{background:var(--blue);color:#fff;border-color:var(--blue)}.kpi.blue .k{color:rgba(255,255,255,.8)}.kpi.blue .v{color:#fff}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .media-drop{border:2px dashed #C9CDDB;border-radius:20px;padding:16px;display:flex;gap:16px;align-items:center;background:#FAFBFE;cursor:pointer}
-.media-gallery{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
-.media-gallery::-webkit-scrollbar{display:none}
-.media-gallery img{flex:0 0 100%;width:100%;height:100%;min-width:100%;object-fit:cover;scroll-snap-align:start}
+.media-gallery{width:100%;height:100%;overflow:hidden;touch-action:pan-y;user-select:none}
+.media-gallery-track{display:flex;width:100%;height:100%;transition:transform .4s ease}
+.media-gallery-slide{flex:0 0 100%;width:100%;height:100%;min-width:100%}
+.media-gallery img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+@media(prefers-reduced-motion:reduce){.media-gallery-track{transition:none}}
 .media-drop:hover{border-color:var(--blue)}
 .media-drop .pv{width:110px;height:84px;border-radius:14px;overflow:hidden;background:var(--blue-l);flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px}
 .media-drop .pv>*{width:100%;height:100%;object-fit:cover}

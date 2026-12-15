@@ -64,7 +64,7 @@ export default function Comments({ tid, list, me, authorName }) {
     <textarea id="comment-reply-text" className="textarea" style={{ minHeight: 52, borderRadius: 16 }} maxLength={400} placeholder="Tulis balasan..." value={text} onChange={e => setText(e.target.value)} required />
     <div className="comment-photo-picker">
       {photos.map((src, index) => <div className="comment-photo-thumb" key={src}><img src={src} alt={`Foto komentar ${index + 1}`} /><button type="button" onClick={() => setPhotos(current => current.filter(photo => photo !== src))} aria-label="Hapus foto"><IX size={12} /></button></div>)}
-      {photos.length < 2 && <label className="btn btn-soft btn-xs">{photoBusy ? 'Mengunggah...' : '+ Foto'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden disabled={busy || photoBusy} onChange={addPhotos} /></label>}
+      {photos.length < 2 && <label className="btn btn-soft btn-xs">{photoBusy ? 'Mengunggah...' : '+ Foto'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr" disabled={busy || photoBusy} onChange={addPhotos} /></label>}
       <span className="muted" style={{ fontSize: 12 }}>Maks. 2 foto, 100 KB per foto.</span>
     </div>
     <div className="comment-reply-actions">
