@@ -4,7 +4,7 @@ import { ProductCard } from '@/components/Cards';
 export default function ProductsClient({ products, initialCat }) {
   const cats = ['Semua', ...new Set(products.map(p => p.category))];
   const [cat, setCat] = useState(cats.includes(initialCat) ? initialCat : 'Semua');
-  const [q, setQ] = useState(''); const [sort, setSort] = useState('laris');
+  const [q, setQ] = useState(''); const [sort, setSort] = useState('murah');
   useEffect(() => { setCat(cats.includes(initialCat) ? initialCat : 'Semua'); }, [initialCat]); // eslint-disable-line
   const list = useMemo(() => {
     const l = products.filter(p => (cat === 'Semua' || p.category === cat) && (p.title + ' ' + p.desc).toLowerCase().includes(q.toLowerCase()));
