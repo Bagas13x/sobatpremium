@@ -12,8 +12,6 @@ import StreakCard from '@/components/StreakCard';
 import TestiCard from '@/components/TestiCard';
 import { IArrow, CAT_ICONS, STARBURST_HTML } from '@/components/Icons';
 import { availableStock } from '@/lib/auto-stock';
-import { getUserBadges } from '@/lib/badges';
-import BadgeTicker from '@/components/BadgeTicker';
 import { mediaDisplaySrc } from '@/lib/media-url';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +34,6 @@ export default async function Home() {
   const paymentMarks = (h.paymentMarks || []).filter(mark => mark.media?.src);
   const row = n => Array.from({ length: Math.max(2, Math.ceil(12 / Math.max(1, logos.length))) * 2 }, () => logos).flat().slice(0, n);
   const streak = u ? streakOf(structuredClone(u)) : null;
-  const badgeProgress = getUserBadges(u || { id: '__guest__' }, d);
   const testis = d.testimonials.filter(t => t.status === 'tampil').slice(0, 3);
   const pv = d.vouchers.reduce((m, v) => (m[v.id] = v, m), {});
   return (
@@ -69,11 +66,10 @@ export default async function Home() {
         <DragRow className="info-row">{d.infos.map((x, i) => <InfoCard key={x.id} x={x} i={i} />)}<div style={{ flex: 'none', width: 'max(0px,calc((100vw - 1240px)/2 - 20px))' }} /></DragRow>
       </section>
 
-      {(logos.length > 0 || badgeProgress.length > 0) && <div className="mq" aria-label="Logo dan badge Sobat">
+      {logos.length > 0 && <div className="mq" aria-label="Logo Sobat">
         {logos.length > 0 && <div className="mq-row">{row(16).map((l, i) => <span key={i} style={{ display: 'contents' }}>
           <Link href={l.link || '/produk'} className="sticker" title={l.name}><span className="tile"><img src={mediaDisplaySrc(l.media.src)} alt={l.name} loading="lazy" referrerPolicy="no-referrer" /></span><span className="lbl">{l.name}</span></Link>
           <span className={'spark' + (i % 2 ? ' pk' : '')} dangerouslySetInnerHTML={{ __html: STARBURST_HTML }} /></span>)}</div>}
-        <BadgeTicker badges={badgeProgress} userId={u?.id} />
       </div>}
 
       <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><StreakCard streak={streak} loggedIn={!!u} target={d.settings.rewardTarget} reward={d.settings.rewardValue} vouchers={d.vouchers} /></div></section>
