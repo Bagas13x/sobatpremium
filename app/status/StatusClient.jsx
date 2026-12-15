@@ -7,9 +7,19 @@ import { api, toast, confirmBox, waLink } from '@/lib/client';
 import { openPayment } from '@/lib/payment';
 import { rp, fmtDT, STATUS, CANCEL } from '@/lib/format';
 
-function Order({ o, u, active, wa, rewardValue }) {
+function Order({ o, u, active, rewardValue }) {
   const router = useRouter(); const ta = useRef(null); const paid = !!o.paidAt;
-  const confirm = async () => { try { const r = await api(`/api/orders/${o.id}/confirm`, { method: 'POST', body: { note: ta.current.value } }); ta.current.value = ''; window.open(waLink(r.wa || wa, r.text), '_blank', 'noopener'); router.refresh(); } catch (e) { toast(e.message, 'err'); } };
+  const confirm = async () => {
+    const popup = window.open('about:blank', '_blank');
+    try {
+      const r = await api(`/api/orders/${o.id}/confirm`, { method: 'POST', body: { note: ta.current.value } });
+      ta.current.value = '';
+      const url = waLink('6285121579597', r.text);
+      if (popup) popup.location.href = url;
+      else window.location.href = url;
+      router.refresh();
+    } catch (e) { popup?.close(); toast(e.message, 'err'); }
+  };
   const remind = async e => { const b = e.currentTarget; try { await api(`/api/orders/${o.id}/remind`, { method: 'POST' }); b.animate([{ transform: 'rotate(-14deg)' }, { transform: 'none' }], { duration: 500 }); toast('Admin sudah kami ingatkan', 'ok'); } catch (er) { toast(er.message, 'err'); } };
   const cancel = async () => { if (!await confirmBox(o.status === 'belum_bayar' ? 'Batalkan pesanan yang belum dibayar ini?' : 'Mau ajukan pembatalan? Admin akan meninjau dan mengabari kamu. Dana dikembalikan kalau pengajuan disetujui.', o.status === 'belum_bayar' ? 'Batalkan' : 'Ajukan', o.status === 'belum_bayar')) return; try { const r = await api(`/api/orders/${o.id}/cancel`, { method: 'POST' }); toast(r.result === 'dibatalkan' ? 'Pesanan dibatalkan' : 'Pengajuan terkirim', 'ok'); router.refresh(); } catch (e) { toast(e.message, 'err'); } };
   return (
@@ -23,7 +33,7 @@ function Order({ o, u, active, wa, rewardValue }) {
       {o.adminNote && <div className="admin-note">Catatan admin: {o.adminNote}</div>}
       {o.comments.length > 0 && <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>{o.comments.map((c, i) => <div key={i} style={{ background: c.by === 'admin' ? 'var(--blue-l)' : '#fff', border: c.by === 'admin' ? 0 : '1px solid var(--line)', padding: '10px 14px', borderRadius: 14, fontSize: 14 }}><b>{c.by === 'admin' ? 'Admin' : 'Kamu'}</b> · <span className="muted">{fmtDT(c.at)}</span><br />{c.text}</div>)}</div>}
       <textarea ref={ta} className="textarea" style={{ marginTop: 14, minHeight: 110 }} placeholder="Tulis catatan untuk admin (opsional)" maxLength={500} />
-      <div className="act"><button className="btn btn-wa" onClick={confirm}>Konfirmasi pesanan &amp; kirim ke admin</button><button className="round-ic blue" onClick={remind} aria-label="Ingatkan admin" title="Ingatkan admin"><IBell /></button></div>
+      <div className="act"><button className="btn btn-wa" onClick={confirm}>Kirim Catatan</button><button className="round-ic blue" onClick={remind} aria-label="Ingatkan admin" title="Ingatkan admin"><IBell /></button></div>
       <div className="tools">
         {paid ? <Link className="round-ic line" href={`/struk/${o.id}`} aria-label="Lihat struk" title="Struk pembayaran"><IReceipt /></Link>
           : o.status === 'belum_bayar' ? <><button className="round-ic soft" onClick={() => openPayment(o.id, { rewardValue, onPaid: () => router.push('/struk/' + o.id), onChange: () => router.refresh() })} aria-label={o.payment?.status === 'pending' ? 'Buka QRIS' : 'Buat QRIS'} title={o.payment?.status === 'pending' ? 'Buka QRIS yang sedang aktif' : 'Buat QRIS'}><IQR /></button><span className="muted" style={{ fontSize: 14 }}>{o.payment?.status === 'pending' ? 'Buka QRIS' : 'Bayar dengan QRIS'}</span></> : null}
@@ -32,7 +42,7 @@ function Order({ o, u, active, wa, rewardValue }) {
     </article>
   );
 }
-export default function StatusClient({ user, orders, stats, wa, rewardValue }) {
+export default function StatusClient({ user, orders, stats, rewardValue }) {
   const router = useRouter();
   const activeId = orders.find(o => ['belum_bayar', 'diproses'].includes(o.status))?.id;
   useEffect(() => {
@@ -58,7 +68,7 @@ export default function StatusClient({ user, orders, stats, wa, rewardValue }) {
         <div><div className="k">Total belanja</div><div className="v">{rp(stats.spent)}</div></div>
         <button className="round-ic trash" style={{ background: 'var(--blue)', color: '#fff', width: 52, height: 52 }} onClick={clear} aria-label="Bersihkan riwayat" title="Bersihkan riwayat dibatalkan & kedaluwarsa"><ITrash /></button>
       </div></div></div>
-      <div style={{ marginBottom: 40 }}>{orders.length ? orders.map(o => <Order key={o.id} o={o} u={user} active={o.id === activeId} wa={wa} rewardValue={rewardValue} />) : <div className="panel empty" style={{ marginTop: 18 }}><p className="h3">Belum ada pesanan</p><p>Pesananmu akan muncul di sini setelah checkout.</p><Link href="/produk" className="btn btn-blue" style={{ marginTop: 14 }}>Cari produk</Link></div>}</div>
+      <div style={{ marginBottom: 40 }}>{orders.length ? orders.map(o => <Order key={o.id} o={o} u={user} active={o.id === activeId} rewardValue={rewardValue} />) : <div className="panel empty" style={{ marginTop: 18 }}><p className="h3">Belum ada pesanan</p><p>Pesananmu akan muncul di sini setelah checkout.</p><Link href="/produk" className="btn btn-blue" style={{ marginTop: 14 }}>Cari produk</Link></div>}</div>
     </div>
   );
 }
