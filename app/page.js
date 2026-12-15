@@ -56,7 +56,7 @@ export default async function Home() {
           </div>
         </div>
         <PromoBar promos={promos} />
-        <div className="cats" style={{ gridTemplateColumns: `repeat(${cats.length},1fr)` }}>{cats.map(c => <Link key={c} href={`/produk?k=${encodeURIComponent(c)}`}><span className="ic">{CAT_ICONS[c] || CAT_ICONS['App Premium']}</span>{c}<small>{SUB[c] || 'apps'}</small></Link>)}</div>
+        <div className="cats" style={{ gridTemplateColumns: `repeat(${cats.length},1fr)` }}>{cats.map(c => <Link key={c} href={`/produk?k=${encodeURIComponent(c)}`}><span className="ic">{h.categoryIcons?.[c]?.src ? <img src={mediaDisplaySrc(h.categoryIcons[c].src)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : CAT_ICONS[c] || CAT_ICONS['App Premium']}</span>{c}<small>{SUB[c] || 'apps'}</small></Link>)}</div>
       </div></section>
 
       <section className="section" style={{ paddingTop: 20 }}><div className="wrap">

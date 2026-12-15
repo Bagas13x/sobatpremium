@@ -324,13 +324,16 @@ function Homepage({ d, reload, head }) {
   const [h, setH] = useState(() => structuredClone(d.home)), [s, setS] = useState({ menuLabel: d.settings.menuLabel });
   const set = (path, v) => setH(x => { const y = structuredClone(x); const ks = path.split('.'); let o = y; ks.slice(0, -1).forEach(k => o = o[k] ||= {}); o[ks.at(-1)] = v; return y; });
   const paymentMarks = Array.isArray(h.paymentMarks) ? h.paymentMarks : [];
+  const categories = [...new Set(['App Premium', 'Streaming', 'Kerja', 'Belajar', ...d.products.map(product => product.category).filter(Boolean)])];
   const setPaymentMark = (index, key, value) => set('paymentMarks', paymentMarks.map((mark, i) => i === index ? { ...mark, [key]: value } : mark));
+  const setCategoryIcon = (category, media) => set('categoryIcons', { ...(h.categoryIcons || {}), [category]: media });
   const addPaymentMark = () => set('paymentMarks', [...paymentMarks, { id: crypto.randomUUID(), name: '', media: null }].slice(0, 8));
   const removePaymentMark = index => { if (paymentMarks.length <= 3) return; set('paymentMarks', paymentMarks.filter((_, i) => i !== index)); };
   const save = async e => { e?.preventDefault(); try { await api('/api/admin/site', { method: 'PUT', body: { home: h, settings: { menuLabel: s.menuLabel } } }); toast('Homepage disimpan', 'ok'); reload(); } catch (er) { toast(er.message, 'err'); } };
   const inp = (p, l, max) => <div className="field"><label>{l}</label><input className="input" maxLength={max} value={p.split('.').reduce((o, k) => o?.[k], h) ?? ''} onChange={e => set(p, e.target.value)} /></div>;
   return <>{head('Homepage', <Link className="btn btn-soft btn-sm" href="/" target="_blank">Lihat beranda</Link>)}
     <form onSubmit={save} className="form-stack">
+      <div className="panel" style={{ margin: 0 }}><h3 className="h3" style={{ marginBottom: 8 }}>Ikon kategori beranda</h3><p className="muted" style={{ fontSize: 13, margin: '0 0 12px' }}>Unggah gambar untuk mengganti ikon kategori di bawah hero. Kosongkan gambar untuk memakai ikon bawaan.</p><div className="grid-2">{categories.map(category => <MediaField key={category} label={`Ikon ${category}`} value={h.categoryIcons?.[category]} onChange={media => setCategoryIcon(category, media)} accept="image/*" />)}</div></div>
       <div className="panel" style={{ margin: 0 }}><h3 className="h3">Koin hero</h3><p className="muted" style={{ fontSize: 13.5, margin: '6px 0 12px' }}>Sisi depan tampil di lingkaran hero. Saat kursor diarahkan atau koin diklik, koin berputar seperti uang logam ke sisi belakang, lalu kembali. Koin juga berputar otomatis setiap beberapa detik.</p>
         <div className="grid-2"><MediaField label="Sisi depan (video/foto)" value={h.coin?.front} onChange={v => set('coin.front', v)} /><MediaField label="Sisi belakang (logo)" value={h.coin?.back} onChange={v => set('coin.back', v)} accept="image/*" />
           <div className="field"><label>Flip otomatis setiap (detik)</label><input className="input" type="number" min="3" max="60" value={h.coin?.interval ?? 10} onChange={e => set('coin.interval', +e.target.value)} /></div>

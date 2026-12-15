@@ -46,6 +46,7 @@ export const PUT = handle(async req => {
       const marks = Array.isArray(h.paymentMarks) ? h.paymentMarks.slice(0, 8) : d.home.paymentMarks || [];
       d.home.paymentMarks = marks.map((mark, index) => ({ id: str(mark.id, 80) || `payment-${index + 1}`, name: str(mark.name, 40), width: num(mark.width ?? 132, 48, 220), media: media(mark.media) }));
       while (d.home.paymentMarks.length < 3) d.home.paymentMarks.push({ id: `payment-${d.home.paymentMarks.length + 1}`, name: '', media: null });
+      d.home.categoryIcons = Object.fromEntries(Object.entries(h.categoryIcons || {}).slice(0, 30).map(([category, icon]) => [str(category, 40), media(icon)]).filter(([category]) => category));
       d.home.popup = { active: !!p.active, title: str(p.title, 80), text: str(p.text, 400), button: str(p.button, 40), link: link(p.link, '/produk'), media: media(p.media) };
     }
     if (b.settings) {
