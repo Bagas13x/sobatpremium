@@ -9,6 +9,7 @@ import { ok, handle, body, str, num } from '@/lib/api';
 import { isSafeLink } from '@/lib/format';
 import { cleanMedia } from '@/lib/collections';
 export const dynamic = 'force-dynamic';
+const PAYMENT_SETTINGS = new Set(['storeName', 'waAdmin', 'tax', 'expireMin', 'rewardTarget', 'rewardValue', 'founder', 'founderName']);
 export const GET = handle(async req => {
   const section = new URL(req.url).searchParams.get('section') || 'dashboard';
   if (['user', 'badge', 'foto', 'pembayaran', 'stok'].includes(section)) await requireAdminSection(section);
@@ -21,7 +22,7 @@ export const GET = handle(async req => {
   if (section !== 'foto') delete d.avatarCatalog;
   if (section !== 'badge') { delete d.badges; delete d.badgeClaims; }
   if (section !== 'pembayaran') {
-    for (const key of ['storeName', 'waAdmin', 'tax', 'expireMin', 'rewardValue', 'founder', 'founderName']) delete settings[key];
+    for (const key of PAYMENT_SETTINGS) delete settings[key];
   }
   const response = { ...d, settings, env: notifyStatus(), kipayMode: kipayMode(), payLink: payLink(), store: storeKind(), firestoreProjects: await firestoreStatus() };
   if (section !== 'pembayaran') {
@@ -34,8 +35,7 @@ const link = (l, d = '/') => isSafeLink(l) ? l : d;
 const optionalLink = value => { const url = str(value, 300); return url ? link(url, '') : ''; };
 export const PUT = handle(async req => {
   const b = await body(req);
-  const paymentSettings = new Set(['storeName', 'waAdmin', 'tax', 'expireMin', 'rewardTarget', 'rewardValue', 'founder', 'founderName']);
-  const isPaymentUpdate = b.settings && Object.keys(b.settings).some(key => paymentSettings.has(key));
+  const isPaymentUpdate = b.settings && Object.keys(b.settings).some(key => PAYMENT_SETTINGS.has(key));
   const a = isPaymentUpdate ? await requireAdminSection('pembayaran') : await requireAdmin();
   await update(d => {
     if (b.privacy !== undefined) d.privacy = sanitize(b.privacy);

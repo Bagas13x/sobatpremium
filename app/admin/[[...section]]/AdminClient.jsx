@@ -327,7 +327,7 @@ function Homepage({ d, reload, head }) {
   const setPaymentMark = (index, key, value) => set('paymentMarks', paymentMarks.map((mark, i) => i === index ? { ...mark, [key]: value } : mark));
   const addPaymentMark = () => set('paymentMarks', [...paymentMarks, { id: crypto.randomUUID(), name: '', media: null }].slice(0, 8));
   const removePaymentMark = index => { if (paymentMarks.length <= 3) return; set('paymentMarks', paymentMarks.filter((_, i) => i !== index)); };
-  const save = async e => { e?.preventDefault(); try { await api('/api/admin/site', { method: 'PUT', body: { home: h, settings: { ...d.settings, ...s } } }); toast('Homepage disimpan', 'ok'); reload(); } catch (er) { toast(er.message, 'err'); } };
+  const save = async e => { e?.preventDefault(); try { await api('/api/admin/site', { method: 'PUT', body: { home: h, settings: { menuLabel: s.menuLabel } } }); toast('Homepage disimpan', 'ok'); reload(); } catch (er) { toast(er.message, 'err'); } };
   const inp = (p, l, max) => <div className="field"><label>{l}</label><input className="input" maxLength={max} value={p.split('.').reduce((o, k) => o?.[k], h) ?? ''} onChange={e => set(p, e.target.value)} /></div>;
   return <>{head('Homepage', <Link className="btn btn-soft btn-sm" href="/" target="_blank">Lihat beranda</Link>)}
     <form onSubmit={save} className="form-stack">
